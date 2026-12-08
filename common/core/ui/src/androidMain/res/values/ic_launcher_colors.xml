@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher mark colours. Fallback (Android 11 and lower): tonal palette of the brand seed #4A5BD8. -->
+<resources>
+    <color name="ic_launcher_background">#DFE0FF</color>
+    <color name="ic_launcher_back_card">#E9B9D3</color>
+    <color name="ic_launcher_front_card">#3B4BC2</color>
+    <color name="ic_launcher_sun">#FFFFFF</color>
+    <color name="ic_launcher_hill">#9AA6FF</color>
+</resources>

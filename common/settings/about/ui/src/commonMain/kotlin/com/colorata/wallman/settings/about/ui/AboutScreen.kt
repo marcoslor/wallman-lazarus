@@ -3,7 +3,6 @@
 package com.colorata.wallman.settings.about.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,7 +41,7 @@ import com.colorata.wallman.core.data.continuousComposable
 import com.colorata.wallman.core.data.module.CoreModule
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
-import com.colorata.wallman.core.ui.R
+import com.colorata.wallman.core.ui.components.WallManMark
 import com.colorata.wallman.core.ui.components.ListItem
 import com.colorata.wallman.core.ui.components.SegmentedListRow
 import com.colorata.wallman.core.ui.components.SettingsScaffold
@@ -128,9 +125,9 @@ private fun AboutScreen(
 }
 
 /**
- * The app badge: the launcher glyph on a soft-burst shape. It holds still (no looping morph or
- * spin); dragging it tilts it in 3D, as in the original app. The container uses the inverse
- * surface so the badge keeps its contrast in both light and dark themes.
+ * The app badge: the launcher mark on a soft-burst shape, drawn from the current colour scheme
+ * so it wears the featured wallpaper's colours. It holds still (no looping morph or spin);
+ * dragging it tilts it in 3D, as in the original app.
  */
 @Composable
 private fun Logo(modifier: Modifier = Modifier) {
@@ -145,18 +142,15 @@ private fun Logo(modifier: Modifier = Modifier) {
             Modifier
                 .fillMaxSize()
                 .clip(MaterialShapes.SoftBurst.toShape())
-                .background(MaterialTheme.colorScheme.inverseSurface)
+                .background(MaterialTheme.colorScheme.primaryContainer)
         )
-        Image(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier
+        WallManMark(
+            Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    scaleX = 1.3f
-                    scaleY = 1.3f
-                },
-            contentScale = ContentScale.Crop
+                    scaleX = 1.25f
+                    scaleY = 1.25f
+                }
         )
     }
 }

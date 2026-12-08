@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher mark colours. Android 12+: the system accent, which follows the home-screen wallpaper. -->
+<resources>
+    <color name="ic_launcher_background">@android:color/system_accent1_100</color>
+    <color name="ic_launcher_back_card">@android:color/system_accent3_400</color>
+    <color name="ic_launcher_front_card">@android:color/system_accent1_600</color>
+    <color name="ic_launcher_sun">@android:color/system_accent1_10</color>
+    <color name="ic_launcher_hill">@android:color/system_accent1_300</color>
+</resources>

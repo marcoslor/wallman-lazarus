@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher mark colours. Fallback, dark. -->
+<resources>
+    <color name="ic_launcher_background">#1A2263</color>
+    <color name="ic_launcher_back_card">#D9A4C2</color>
+    <color name="ic_launcher_front_card">#BBC3FF</color>
+    <color name="ic_launcher_sun">#1A2263</color>
+    <color name="ic_launcher_hill">#6573E0</color>
+</resources>

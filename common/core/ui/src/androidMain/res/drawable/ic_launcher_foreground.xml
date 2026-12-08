@@ -1,32 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    WallMan Lazarus mark: two poster cards fanned like the Explore hero carousel; the front one
+    holds a sun over a hill. Colours come from @color/ic_launcher_*, which follow the system
+    accent on Android 12+. Kept inside the 66dp adaptive-icon safe zone.
+    The in-app version is WallManMark (components/WallManMark.kt): keep the two in sync.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <group android:scaleX="0.3540249"
-      android:scaleY="0.3540249"
-      android:translateX="14.349212"
-      android:translateY="11.34">
-    <path
-        android:pathData="M80.88,69.04C78.74,61.04 83.49,52.82 91.49,50.67V50.67C99.49,48.53 107.72,53.28 109.86,61.28L139.16,170.62C141.3,178.62 136.55,186.84 128.55,188.99V188.99C120.55,191.13 112.32,186.38 110.18,178.38L80.88,69.04Z"
-        android:fillColor="#008975"/>
-    <path
-        android:pathData="M80.88,69.04C78.74,61.04 83.49,52.82 91.49,50.67V50.67C99.49,48.53 107.72,53.28 109.86,61.28L139.16,170.62C141.3,178.62 136.55,186.84 128.55,188.99V188.99C120.55,191.13 112.32,186.38 110.18,178.38L80.88,69.04Z"
-        android:fillColor="#ffffff"
-        android:fillAlpha="0.5"/>
-    <path
-        android:pathData="M138.87,179.5C136.72,187.5 128.5,192.24 120.5,190.1V190.1C112.49,187.96 107.75,179.72 109.9,171.72L153.84,8.29L184.84,8.29L138.87,179.5Z"
-        android:fillColor="#008975"/>
-    <path
-        android:pathData="M138.87,179.5C136.72,187.5 128.5,192.24 120.5,190.1V190.1C112.49,187.96 107.75,179.72 109.9,171.72L153.84,8.29L184.84,8.29L138.87,179.5Z"
-        android:fillColor="#ffffff"
-        android:fillAlpha="0.7"/>
-    <path
-        android:pathData="M80.97,61.08C83.12,53.08 91.34,48.34 99.34,50.48V50.48C107.34,52.63 112.09,60.86 109.94,68.86L66,232.29L35,232.29L80.97,61.08Z"
-        android:fillColor="#008975"/>
-    <path
-        android:pathData="M80.97,61.08C83.12,53.08 91.34,48.34 99.34,50.48V50.48C107.34,52.63 112.09,60.86 109.94,68.86L66,232.29L35,232.29L80.97,61.08Z"
-        android:fillColor="#ffffff"
-        android:fillAlpha="0.2"/>
-  </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.92"
+        android:scaleY="0.92"
+        android:translateX="1.5">
+        <group
+            android:pivotX="45"
+            android:pivotY="54"
+            android:rotation="-12">
+            <path
+                android:fillColor="@color/ic_launcher_back_card"
+                android:pathData="M41,31H49A10,10 0,0 1,59 41V67A10,10 0,0 1,49 77H41A10,10 0,0 1,31 67V41A10,10 0,0 1,41 31Z" />
+        </group>
+        <group
+            android:pivotX="58"
+            android:pivotY="54"
+            android:rotation="8">
+            <path
+                android:fillColor="@color/ic_launcher_front_card"
+                android:pathData="M54,28H62A11,11 0,0 1,73 39V69A11,11 0,0 1,62 80H54A11,11 0,0 1,43 69V39A11,11 0,0 1,54 28Z" />
+            <path
+                android:fillColor="@color/ic_launcher_hill"
+                android:pathData="M43,66C51,58 60,71 73,60V69A11,11 0,0 1,62 80H54A11,11 0,0 1,43 69Z" />
+            <path
+                android:fillColor="@color/ic_launcher_sun"
+                android:pathData="M58,41A5.5,5.5 0,1 0,69 41A5.5,5.5 0,1 0,58 41Z" />
+        </group>
+    </group>
 </vector>
