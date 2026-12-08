@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import com.colorata.wallman.core.ui.R
 
 private val flexWeights = listOf(
@@ -17,8 +18,8 @@ private val flexWeights = listOf(
 )
 
 /**
- * Roboto Flex (variable) bound to the weight axis so the Material type scale, and its emphasized
- * variants, render with real weight changes rather than synthetic bolding.
+ * Roboto Flex (variable) bound to the weight axis so the reading styles (title, body, label)
+ * render with real weight changes rather than synthetic bolding.
  */
 val RobotoFlex: FontFamily = FontFamily(
     flexWeights.map { weight ->
@@ -30,21 +31,49 @@ val RobotoFlex: FontFamily = FontFamily(
     }
 )
 
+/**
+ * The "poster" cut of Roboto Flex used for display and headline roles: the same variable font
+ * pushed to a heavy weight and a narrow width. Condensed, heavy headlines are what give WallMan
+ * Lazarus its gallery-wall voice; they also fit long wallpaper names on one or two lines at large
+ * sizes. Baseline styles use the heavy cut, emphasized styles the heaviest and narrowest one.
+ */
+private fun posterFont(weight: Int, width: Float) = FontFamily(
+    Font(
+        R.font.robot_flex,
+        weight = FontWeight(weight.coerceAtMost(1000)),
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(weight),
+            FontVariation.width(width),
+            FontVariation.grade(0),
+        )
+    )
+)
+
+private val Poster = posterFont(weight = 780, width = 40f)
+private val PosterEmphasized = posterFont(weight = 900, width = 30f)
+
 private fun TextStyle.flex() = copy(fontFamily = RobotoFlex)
 
+private fun TextStyle.poster(emphasized: Boolean) = copy(
+    fontFamily = if (emphasized) PosterEmphasized else Poster,
+    // Condensed heavy type needs tighter tracking and leading to read as one block.
+    letterSpacing = (-0.01).em,
+    lineHeight = fontSize * 1.04f,
+)
+
 /**
- * Material 3 Expressive type scale: baseline + emphasized styles (Typography tokens from
- * material3 1.5), all set in Roboto Flex. Display/headline emphasized styles are used for hero
- * titles; label emphasized styles for primary actions.
+ * Material 3 Expressive type scale (baseline + emphasized roles from material3 1.5).
+ * Display and headline roles use the poster cut; title, body and label roles stay in regular
+ * Roboto Flex for comfortable reading.
  */
 val Typography: Typography = Typography().let { t ->
     Typography(
-        displayLarge = t.displayLarge.flex(),
-        displayMedium = t.displayMedium.flex(),
-        displaySmall = t.displaySmall.flex(),
-        headlineLarge = t.headlineLarge.flex(),
-        headlineMedium = t.headlineMedium.flex(),
-        headlineSmall = t.headlineSmall.flex(),
+        displayLarge = t.displayLarge.poster(false),
+        displayMedium = t.displayMedium.poster(false),
+        displaySmall = t.displaySmall.poster(false),
+        headlineLarge = t.headlineLarge.poster(false),
+        headlineMedium = t.headlineMedium.poster(false),
+        headlineSmall = t.headlineSmall.poster(false),
         titleLarge = t.titleLarge.flex(),
         titleMedium = t.titleMedium.flex(),
         titleSmall = t.titleSmall.flex(),
@@ -54,12 +83,12 @@ val Typography: Typography = Typography().let { t ->
         labelLarge = t.labelLarge.flex(),
         labelMedium = t.labelMedium.flex(),
         labelSmall = t.labelSmall.flex(),
-        displayLargeEmphasized = t.displayLargeEmphasized.flex(),
-        displayMediumEmphasized = t.displayMediumEmphasized.flex(),
-        displaySmallEmphasized = t.displaySmallEmphasized.flex(),
-        headlineLargeEmphasized = t.headlineLargeEmphasized.flex(),
-        headlineMediumEmphasized = t.headlineMediumEmphasized.flex(),
-        headlineSmallEmphasized = t.headlineSmallEmphasized.flex(),
+        displayLargeEmphasized = t.displayLargeEmphasized.poster(true),
+        displayMediumEmphasized = t.displayMediumEmphasized.poster(true),
+        displaySmallEmphasized = t.displaySmallEmphasized.poster(true),
+        headlineLargeEmphasized = t.headlineLargeEmphasized.poster(true),
+        headlineMediumEmphasized = t.headlineMediumEmphasized.poster(true),
+        headlineSmallEmphasized = t.headlineSmallEmphasized.poster(true),
         titleLargeEmphasized = t.titleLargeEmphasized.flex(),
         titleMediumEmphasized = t.titleMediumEmphasized.flex(),
         titleSmallEmphasized = t.titleSmallEmphasized.flex(),

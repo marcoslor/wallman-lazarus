@@ -3,7 +3,6 @@
 package com.colorata.wallman.settings.about.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +21,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,35 +36,23 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.LinearEasing
-import androidx.graphics.shapes.Morph
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colorata.wallman.core.data.Destinations
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
 import com.colorata.wallman.core.data.Strings
-import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.data.continuousComposable
 import com.colorata.wallman.core.data.module.CoreModule
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
 import com.colorata.wallman.core.ui.R
-import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.components.ListItem
 import com.colorata.wallman.core.ui.components.SegmentedListRow
 import com.colorata.wallman.core.ui.components.SettingsScaffold
 import com.colorata.wallman.core.ui.components.settingsItemWidth
-import com.colorata.wallman.core.ui.list.animatedAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
 import com.colorata.wallman.core.ui.modifiers.detectRotation
 import com.colorata.wallman.core.ui.modifiers.displayRotation
 import com.colorata.wallman.core.ui.modifiers.rememberRotationState
-import com.colorata.wallman.core.ui.shapes.MorphShape
 import com.colorata.wallman.core.ui.theme.WallManPreviewTheme
-import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
 import com.colorata.wallman.core.ui.theme.spacing
 import com.colorata.wallman.settings.about.api.AboutDestination
 import com.colorata.wallman.settings.about.viewmodel.AboutViewModel
@@ -87,8 +75,8 @@ fun AboutScreen(module: CoreModule, modifier: Modifier = Modifier) {
 }
 
 /**
- * About WallMan Lazarus: a slowly morphing logo badge (soft burst ↔ cookie), the app name with a
- * credit line for Colorata's original WallMan, and a segmented list of actions.
+ * About WallMan Lazarus: the logo badge, the app name in poster type with a credit line for
+ * Colorata's original WallMan, and a segmented list of actions.
  */
 @Composable
 private fun AboutScreen(
@@ -96,8 +84,6 @@ private fun AboutScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val animatedItems = rememberVisibilityList { state.aboutItems }.animatedAtLaunch()
-    val transition = MaterialTheme.animation.emphasizedEnterExit()
     SettingsScaffold(
         title = rememberString(Strings.aboutWallMan),
         onBack = onBack,
@@ -112,10 +98,10 @@ private fun AboutScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
             ) {
-                Logo(Modifier.size(220.dp))
+                Logo(Modifier.size(200.dp))
                 Text(
                     rememberString(Strings.appName),
-                    style = MaterialTheme.typography.headlineLargeEmphasized,
+                    style = MaterialTheme.typography.displayMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
@@ -127,35 +113,27 @@ private fun AboutScreen(
                 )
             }
         }
-        itemsIndexed(animatedItems) { index, item ->
+        itemsIndexed(state.aboutItems) { index, item ->
             SegmentedListRow(
                 remember(item) { ListItem(item.name, item.description, item.icon) },
                 index = index,
-                count = animatedItems.size,
+                count = state.aboutItems.size,
                 onClick = item.onClick,
                 modifier = Modifier
                     .settingsItemWidth()
                     .fillMaxWidth()
-                    .animateVisibility(animatedItems.visible[index], transition)
             )
         }
     }
 }
 
+/**
+ * The app badge: the launcher glyph on a soft-burst shape. It holds still (no looping morph or
+ * spin); dragging it tilts it in 3D, as in the original app. The container uses the inverse
+ * surface so the badge keeps its contrast in both light and dark themes.
+ */
 @Composable
 private fun Logo(modifier: Modifier = Modifier) {
-    val morph = remember { Morph(MaterialShapes.SoftBurst, MaterialShapes.Cookie12Sided) }
-    val infinite = rememberInfiniteTransition(label = "Logo")
-    val progress by infinite.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(tween(4000), RepeatMode.Reverse),
-        label = "Logo morph"
-    )
-    val rotation by infinite.animateFloat(
-        0f, 360f,
-        infiniteRepeatable(tween(40000, easing = LinearEasing)),
-        label = "Logo rotation"
-    )
     val rotationState = rememberRotationState()
     Box(
         modifier
@@ -166,8 +144,8 @@ private fun Logo(modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(MorphShape(morph, progress, rotation))
-                .background(Color(0xFF2F3032))
+                .clip(MaterialShapes.SoftBurst.toShape())
+                .background(MaterialTheme.colorScheme.inverseSurface)
         )
         Image(
             painter = painterResource(id = R.drawable.ic_launcher_foreground),

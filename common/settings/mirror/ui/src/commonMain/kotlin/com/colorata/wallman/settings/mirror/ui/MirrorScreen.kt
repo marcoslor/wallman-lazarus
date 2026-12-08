@@ -19,18 +19,13 @@ import androidx.compose.ui.semantics.semantics
 import com.colorata.wallman.core.data.Destinations
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
 import com.colorata.wallman.core.data.Strings
-import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.data.continuousComposable
 import com.colorata.wallman.core.data.module.CoreModule
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
-import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.components.ListIcon
 import com.colorata.wallman.core.ui.components.SettingsScaffold
 import com.colorata.wallman.core.ui.components.settingsItemWidth
-import com.colorata.wallman.core.ui.list.animatedAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
-import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
 import com.colorata.wallman.settings.mirror.api.MirrorDestination
 import com.colorata.wallman.settings.mirror.viewmodel.MirrorViewModel
 import com.colorata.wallman.ui.icons.Public
@@ -56,20 +51,18 @@ fun MirrorScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val animatedMirrors = rememberVisibilityList { state.mirrors }.animatedAtLaunch()
-    val transition = MaterialTheme.animation.emphasizedEnterExit()
     SettingsScaffold(
         title = rememberString(Strings.mirrors),
         subtitle = rememberString(Strings.youCanAddOtherMirrorIfCurrentDoesNotWork),
         onBack = onBack,
         modifier = modifier.semantics { }
     ) {
-        itemsIndexed(animatedMirrors) { index, mirror ->
+        itemsIndexed(state.mirrors) { index, mirror ->
             val selected = state.selectedMirror == mirror
             SegmentedListItem(
                 selected = selected,
                 onClick = { state.onEvent(MirrorViewModel.MirrorScreenEvent.SelectMirror(mirror)) },
-                shapes = ListItemDefaults.segmentedShapes(index, animatedMirrors.size),
+                shapes = ListItemDefaults.segmentedShapes(index, state.mirrors.size),
                 colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 leadingContent = { ListIcon(Icons.Default.Public) },
                 trailingContent = { RadioButton(selected = selected, onClick = null) },
@@ -79,7 +72,6 @@ fun MirrorScreen(
                     .fillMaxWidth()
                     .selectableGroup()
                     .semantics { role = Role.RadioButton }
-                    .animateVisibility(animatedMirrors.visible[index], transition)
             ) {
                 Text(rememberString(mirror.name), style = MaterialTheme.typography.titleMedium)
             }

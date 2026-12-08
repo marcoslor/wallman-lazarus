@@ -3,16 +3,19 @@ package com.colorata.wallman.wallpapers.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,9 +52,13 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * Featured wallpapers as an M3 multi-browse carousel: one large hero item plus medium and small
- * peeking items. Items are mask-clipped with the extra-large shape, and the label fades in as an
- * item grows to full size.
+ * The Explore hero: an M3 centered-hero carousel of featured wallpapers. One tall poster sits in
+ * the middle with slivers of its neighbours on both sides, so the screen opens on a single image
+ * at near-wallpaper proportions. The poster carries the wallpaper's name in heavy condensed type
+ * and its position ("02 / 06"). The caption's opacity is tied to the item's size while it is
+ * dragged, so captions never overlap the narrow neighbours; nothing fades on a timer.
+ *
+ * [onCurrentChange] reports the wallpaper in the middle, which Explore uses to re-theme itself.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,20 +66,19 @@ fun FeaturedWallpapersCarousel(
     wallpapers: ImmutableList<WallpaperI>,
     onClick: (WallpaperI) -> Unit,
     modifier: Modifier = Modifier,
-    height: Dp = 320.dp,
+    height: Dp = 460.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
-    onWallpaperRotation: (WallpaperI) -> Unit = {}
+    onCurrentChange: (WallpaperI) -> Unit = {}
 ) {
     if (wallpapers.isEmpty()) return
     val state = rememberCarouselState { wallpapers.size }
     LaunchedEffect(state, wallpapers) {
         snapshotFlow { state.currentItem }.distinctUntilChanged().collect {
-            onWallpaperRotation(wallpapers[it.coerceIn(wallpapers.indices)])
+            onCurrentChange(wallpapers[it.coerceIn(wallpapers.indices)])
         }
     }
-    HorizontalMultiBrowseCarousel(
+    HorizontalCenteredHeroCarousel(
         state = state,
-        preferredItemWidth = 260.dp,
         itemSpacing = MaterialTheme.spacing.small,
         contentPadding = contentPadding,
         modifier = modifier
@@ -86,7 +92,7 @@ fun FeaturedWallpapersCarousel(
         Box(
             Modifier
                 .fillMaxSize()
-                .maskClip(MaterialTheme.shapes.extraLarge)
+                .maskClip(RoundedCornerShape(36.dp))
                 .clickable(role = Role.Button) { onClick(wallpaper) }
                 .semantics {
                     contentDescription = name
@@ -101,29 +107,33 @@ fun FeaturedWallpapersCarousel(
                 contentScale = ContentScale.Crop
             )
             val info = carouselItemDrawInfo
-            Box(
+            Column(
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        // Fade the label in as the item approaches its full (hero) size.
                         val fraction = if (info.maxSize > 0f) info.size / info.maxSize else 1f
-                        alpha = ((fraction - 0.9f) / 0.1f).coerceIn(0f, 1f)
+                        alpha = ((fraction - 0.75f) / 0.25f).coerceIn(0f, 1f)
                     }
                     .background(
                         Brush.verticalGradient(
-                            0.55f to Color.Transparent,
-                            1f to Color.Black.copy(alpha = 0.6f)
+                            0.5f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = 0.72f)
                         )
-                    ),
-                contentAlignment = Alignment.BottomStart
+                    )
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall, Alignment.Bottom)
             ) {
                 Text(
+                    text = "%02d / %02d".format(index + 1, wallpapers.size),
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = Color.White.copy(alpha = 0.85f),
+                )
+                Text(
                     text = name,
-                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                    style = MaterialTheme.typography.displaySmallEmphasized,
                     color = Color.White,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(20.dp)
                 )
             }
         }

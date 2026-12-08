@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -29,9 +30,6 @@ import com.colorata.wallman.core.data.flatComposable
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
 import com.colorata.wallman.core.ui.components.WallManTopAppBar
-import com.colorata.wallman.core.ui.list.animatedAsGridAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
-import com.colorata.wallman.core.ui.list.visibilityItemsIndexed
 import com.colorata.wallman.core.ui.theme.LocalPaddings
 import com.colorata.wallman.core.ui.theme.screenPadding
 import com.colorata.wallman.core.ui.theme.spacing
@@ -66,8 +64,6 @@ private fun CategoriesScreen(
         else -> 3
     }
     val gridState = rememberLazyStaggeredGridState()
-    val animatedList = rememberVisibilityList { state.categories }
-        .animatedAsGridAtLaunch(cellsCount, gridState)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val horizontal = MaterialTheme.spacing.screenPadding
     val bottomInset = LocalPaddings.current.calculateBottomPadding()
@@ -87,7 +83,7 @@ private fun CategoriesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("CategoriesList"),
-            verticalItemSpacing = MaterialTheme.spacing.medium,
+            verticalItemSpacing = MaterialTheme.spacing.large,
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding() + MaterialTheme.spacing.small,
@@ -96,7 +92,7 @@ private fun CategoriesScreen(
                 bottom = bottomInset + horizontal
             )
         ) {
-            visibilityItemsIndexed(animatedList, key = { _, it -> it.name }) { index, category ->
+            itemsIndexed(state.categories, key = { _, it -> it.name }) { index, category ->
                 CategoryCard(
                     category = category,
                     wallpapers = remember(category, state.wallpapers) {
@@ -104,8 +100,7 @@ private fun CategoriesScreen(
                     },
                     onClick = {
                         state.onEvent(CategoriesViewModel.CategoriesScreenEvent.ClickOnCategory(index))
-                    },
-                    shapeSet = index
+                    }
                 )
             }
         }

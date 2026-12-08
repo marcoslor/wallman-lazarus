@@ -6,8 +6,6 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -18,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,23 +65,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colorata.wallman.core.data.Destinations
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
 import com.colorata.wallman.core.data.Strings
-import com.colorata.wallman.core.data.animation
-import com.colorata.wallman.core.data.bitmapAsset
 import com.colorata.wallman.core.data.continuousComposable
 import com.colorata.wallman.core.data.icons.InstallMobile
 import com.colorata.wallman.core.data.parameter
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
 import com.colorata.wallman.core.ui.LightDarkPreview
-import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.components.BackButton
-import com.colorata.wallman.core.ui.components.GradientType
-import com.colorata.wallman.core.ui.components.ScreenBackground
-import com.colorata.wallman.core.ui.list.animatedAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
 import com.colorata.wallman.core.ui.theme.WallManContentTheme
 import com.colorata.wallman.core.ui.theme.WallManPreviewTheme
-import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
 import com.colorata.wallman.core.ui.theme.spacing
 import com.colorata.wallman.core.ui.util.LocalWindowSizeConfiguration
 import com.colorata.wallman.ui.icons.Download
@@ -114,10 +105,11 @@ fun WallpaperDetailsScreen(module: WallpapersModule, wallpaperIndex: Int, modifi
 }
 
 /**
- * Wallpaper details. The screen is tinted with a content-based scheme extracted from the
- * wallpaper; the morphing hero image leads, followed by the title, the Dynamic/Static button
- * group, info chips and variants. Actions live in a floating toolbar; while a pack downloads a
- * wavy progress indicator with the percentage rides above it.
+ * Wallpaper details, tinted with a content-based scheme extracted from the wallpaper. The
+ * wallpaper itself leads as a tall poster (drag it to tilt it in 3D, as in the original app),
+ * followed by the name in poster type, the wallpaper palette, the Dynamic/Static button group,
+ * info chips and variants. Actions live in a floating toolbar; while a pack downloads, a wavy
+ * progress indicator with the percentage rides above it. Nothing animates in on entry.
  */
 @Composable
 private fun WallpaperDetailsScreen(
@@ -126,9 +118,6 @@ private fun WallpaperDetailsScreen(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
-    val previewImage = bitmapAsset(state.selectedWallpaper.previewRes)
-    val transition = MaterialTheme.animation.emphasizedEnterExit()
-    val animList = rememberVisibilityList { List(8) {} }.animatedAtLaunch()
     val windowSize = LocalWindowSizeConfiguration.current
 
     WallManContentTheme(state.selectedWallpaper.previewRes) {
@@ -152,60 +141,50 @@ private fun WallpaperDetailsScreen(
                 .background(MaterialTheme.colorScheme.surface)
         ) {
             if (windowSize.widthSizeClass == WindowWidthSizeClass.Compact) {
-                ScreenBackground(previewImage, imageFraction = 0.55f)
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(scrollState)
-                        .statusBarsPadding()
-                        .padding(horizontal = MaterialTheme.spacing.large),
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
+                        .verticalScroll(scrollState),
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraLarge)
                 ) {
-                    BackButton(onBack, Modifier.padding(top = MaterialTheme.spacing.small))
-                    PreviewImage(
-                        resource = state.selectedWallpaper.previewRes,
-                        contentDescription = heroDescription,
-                        modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .align(Alignment.CenterHorizontally)
-                            .animateVisibility(animList.visible[0], transition)
+                    Box(
+                        Modifier
+                            .statusBarsPadding()
+                            .padding(horizontal = MaterialTheme.spacing.medium)
+                            .padding(top = MaterialTheme.spacing.small)
+                    ) {
+                        PreviewImage(
+                            resource = state.selectedWallpaper.previewRes,
+                            contentDescription = heroDescription,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(0.8f)
+                        )
+                        BackButton(onBack, Modifier.padding(MaterialTheme.spacing.large))
+                    }
+                    DescriptionAndActions(
+                        state,
+                        Modifier.padding(horizontal = MaterialTheme.spacing.extraLarge - MaterialTheme.spacing.extraSmall)
                     )
-                    DescriptionAndActions(state, visibilityList = animList)
-                    Spacer(Modifier.navigationBarsPadding().height(160.dp))
+                    Spacer(Modifier.navigationBarsPadding().height(140.dp))
                 }
-                ActionsToolbar(
-                    state,
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .animateVisibility(animList.visible[6], transition)
-                )
+                ActionsToolbar(state, Modifier.align(Alignment.BottomCenter))
             } else {
                 Row(Modifier.fillMaxSize()) {
                     Box(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .statusBarsPadding()
+                            .navigationBarsPadding()
+                            .padding(MaterialTheme.spacing.large)
                     ) {
-                        ScreenBackground(
-                            previewImage,
-                            gradientType = GradientType.Horizontal,
-                            imageFraction = 1f
-                        )
-                        BackButton(
-                            onBack,
-                            Modifier
-                                .statusBarsPadding()
-                                .padding(MaterialTheme.spacing.large)
-                        )
                         PreviewImage(
                             resource = state.selectedWallpaper.previewRes,
                             contentDescription = heroDescription,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(MaterialTheme.spacing.extraLarge)
-                                .fillMaxSize()
-                                .animateVisibility(animList.visible[0], transition)
+                            modifier = Modifier.fillMaxSize()
                         )
+                        BackButton(onBack, Modifier.padding(MaterialTheme.spacing.large))
                     }
                     Box(
                         Modifier
@@ -220,15 +199,10 @@ private fun WallpaperDetailsScreen(
                                 .padding(MaterialTheme.spacing.extraLarge),
                             verticalArrangement = Arrangement.Center
                         ) {
-                            DescriptionAndActions(state, visibilityList = animList)
-                            Spacer(Modifier.navigationBarsPadding().height(160.dp))
+                            DescriptionAndActions(state)
+                            Spacer(Modifier.navigationBarsPadding().height(140.dp))
                         }
-                        ActionsToolbar(
-                            state,
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .animateVisibility(animList.visible[6], transition)
-                        )
+                        ActionsToolbar(state, Modifier.align(Alignment.BottomCenter))
                     }
                 }
             }
@@ -269,8 +243,8 @@ private fun ActionsToolbar(
     ) {
         AnimatedVisibility(
             visible = downloading,
-            enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+            enter = expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Bottom),
+            exit = shrinkVertically(motion.fastSpatialSpec(), shrinkTowards = Alignment.Bottom),
         ) {
             DownloadProgress(progress = state.downloadProgress)
         }
@@ -336,11 +310,14 @@ private fun ActionsToolbar(
     }
 }
 
-/** Vertical swap used when a button's label changes (e.g. Download → Cancel → Install). */
+/**
+ * Odometer-style roll used when a button's label changes (e.g. Download → Cancel → Install): the
+ * new label pushes the old one out vertically inside the button's clip. Spatial only, no fade.
+ */
 private fun AnimatedContentTransitionScope<*>.swapTransition(motion: MotionScheme): ContentTransform =
-    (slideInVertically(motion.defaultSpatialSpec()) { it / 2 } + fadeIn(motion.defaultEffectsSpec()))
-        .togetherWith(slideOutVertically(motion.fastSpatialSpec()) { -it / 2 } + fadeOut(motion.fastEffectsSpec()))
-        .using(SizeTransform(clip = false))
+    slideInVertically(motion.defaultSpatialSpec()) { it }
+        .togetherWith(slideOutVertically(motion.defaultSpatialSpec()) { -it })
+        .using(SizeTransform(clip = true))
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

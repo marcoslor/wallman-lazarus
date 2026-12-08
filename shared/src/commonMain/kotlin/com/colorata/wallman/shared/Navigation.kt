@@ -3,8 +3,6 @@ package com.colorata.wallman.shared
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,11 +39,11 @@ import com.colorata.wallman.core.data.destination
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.di.LocalGraph
 import com.colorata.wallman.core.ui.theme.LocalPaddings
+import com.colorata.wallman.core.ui.theme.ProvideAppWallpaperTheme
 import com.colorata.wallman.core.ui.util.LocalWindowSizeConfiguration
 import com.colorata.wallman.core.ui.util.isCompactWidth
 import com.colorata.wallman.settings.about.ui.aboutScreen
 import com.colorata.wallman.settings.about.ui.settingsScreen
-import com.colorata.wallman.settings.animation.ui.animationScreen
 import com.colorata.wallman.settings.memory.ui.cacheScreen
 import com.colorata.wallman.settings.mirror.ui.mirrorScreen
 import com.colorata.wallman.wallpapers.MainDestination
@@ -55,8 +53,8 @@ import com.colorata.wallman.widget.ui.shapePickerScreen
 
 /**
  * App shell. Compact width: M3 Expressive short navigation bar. Medium/expanded width: wide
- * navigation rail (collapsed). Both are only shown on the three top-level destinations and slide
- * away, using the theme's spatial springs, on detail screens so wallpaper imagery gets the room.
+ * navigation rail (collapsed). Both are only shown on the three top-level destinations; on detail
+ * screens they slide out of the way (spatial spring, no fade) so the wallpaper gets the room.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -72,12 +70,13 @@ fun Navigation(startDestination: Destination = Destinations.MainDestination()) {
     val motion = MaterialTheme.motionScheme
 
     val compact = windowSize.isCompactWidth()
+    ProvideAppWallpaperTheme {
     Scaffold(
         bottomBar = {
             if (compact) AnimatedVisibility(
                 visible = isTopLevel,
-                enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-                exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+                enter = expandVertically(motion.defaultSpatialSpec()),
+                exit = shrinkVertically(motion.fastSpatialSpec()),
             ) {
                 BottomBar(route, onClick = clickOnRoute)
             }
@@ -89,8 +88,8 @@ fun Navigation(startDestination: Destination = Destinations.MainDestination()) {
         Row(Modifier.fillMaxSize()) {
             if (!compact) AnimatedVisibility(
                 visible = isTopLevel,
-                enter = expandHorizontally(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-                exit = shrinkHorizontally(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+                enter = expandHorizontally(motion.defaultSpatialSpec()),
+                exit = shrinkHorizontally(motion.fastSpatialSpec()),
             ) {
                 SideBar(currentRoute = route, onClick = clickOnRoute)
             }
@@ -106,6 +105,7 @@ fun Navigation(startDestination: Destination = Destinations.MainDestination()) {
                 Navigator(startDestination = startDestination)
             }
         }
+    }
     }
 }
 
@@ -125,7 +125,6 @@ private fun Navigator(
             settingsScreen()
             aboutScreen()
             mirrorScreen()
-            animationScreen()
         }
 
         with(graph.wallpapersModule) {

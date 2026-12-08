@@ -29,6 +29,11 @@ object Strings {
     val downloadingPercent = simplifiedLocaleOf("Downloading %s%%", "Загрузка %s%%")
     val wallpaperType = simplifiedLocaleOf("Wallpaper type", "Тип обоев")
     val variants = simplifiedLocaleOf("Variants", "Варианты")
+    val wallpaperPalette = simplifiedLocaleOf("Wallpaper palette", "Палитра обоев")
+    val colorsFromFeatured = simplifiedLocaleOf(
+        "Colours come from the featured wallpaper",
+        "Цвета взяты из избранных обоев"
+    )
     val wallpaperCount = simplifiedLocaleOf("%s wallpapers", "Обоев: %s")
     val selected = simplifiedLocaleOf("Selected", "Выбрано")
     val goToMaps = simplifiedLocaleOf("Go to maps", "Найти на карте")

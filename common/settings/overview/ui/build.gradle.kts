@@ -13,7 +13,6 @@ configuration {
         +projects.common.settings.memory.api
         +projects.common.settings.mirror.api
         +projects.common.settings.about.api
-        +projects.common.settings.animation.api
     }
     namespace = "settings.overview.ui"
 }

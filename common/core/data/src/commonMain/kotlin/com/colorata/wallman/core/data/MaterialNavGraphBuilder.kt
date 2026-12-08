@@ -1,17 +1,10 @@
 package com.colorata.wallman.core.data
 
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material3.MotionScheme
 import androidx.compose.animation.*
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -76,45 +69,46 @@ internal class NavigationDestinationScopeImpl(private val entry: NavBackStackEnt
 fun NavigationDestinationScope.parameter(): NavigationDestinationScope = this
 
 /*
- * Navigation transitions use the Expressive MotionScheme springs.
+ * Navigation transitions: spatial only, no cross-fades.
  *
- * - Top-level destinations (flat): fade-through with a subtle spatial scale.
- * - Child destinations (continuous): shared-axis X forward/back.
- * - Pop exits shrink toward 90 % while fading, matching the in-app predictive-back pattern;
- *   Navigation Compose seeks these pop transitions while the back gesture is in progress.
+ * - Switching top-level destinations (navigation bar / rail) is an immediate swap: the selected
+ *   destination indicator already explains the change, and a fade would only delay the content.
+ * - Opening a child screen is a push along the X axis on the Expressive spatial spring: the new
+ *   screen slides in over the previous one, which drifts a quarter of the way out.
+ * - Going back reverses the push and scales the leaving screen down slightly. Navigation Compose
+ *   seeks pop transitions with the predictive back gesture, so the scale tracks the finger.
+ *
+ * Every destination draws an opaque surface, so overlapping slides never show through.
  */
 
-private fun MaterialNavGraphBuilder.fadeThroughIn(): EnterTransition =
-    fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = 0.94f)
+private fun MaterialNavGraphBuilder.pushIn(): EnterTransition =
+    slideInHorizontally(motion.defaultSpatialSpec()) { it }
 
-private fun MaterialNavGraphBuilder.fadeThroughOut(): ExitTransition =
-    fadeOut(motion.fastEffectsSpec())
+private fun MaterialNavGraphBuilder.pushOut(): ExitTransition =
+    slideOutHorizontally(motion.defaultSpatialSpec()) { -it / 4 }
 
-private fun MaterialNavGraphBuilder.predictiveBackOut(): ExitTransition =
-    fadeOut(motion.defaultEffectsSpec()) + scaleOut(motion.defaultSpatialSpec(), targetScale = 0.9f)
+private fun MaterialNavGraphBuilder.popIn(): EnterTransition =
+    slideInHorizontally(motion.defaultSpatialSpec()) { -it / 4 }
 
-private fun MaterialNavGraphBuilder.sharedAxisXIn(forward: Boolean): EnterTransition =
-    slideInHorizontally(motion.defaultSpatialSpec()) { if (forward) it / 6 else -it / 6 } +
-            fadeIn(motion.defaultEffectsSpec())
-
-private fun MaterialNavGraphBuilder.sharedAxisXOut(forward: Boolean): ExitTransition =
-    slideOutHorizontally(motion.defaultSpatialSpec()) { if (forward) -it / 6 else it / 6 } +
-            fadeOut(motion.fastEffectsSpec())
+private fun MaterialNavGraphBuilder.popOut(): ExitTransition =
+    slideOutHorizontally(motion.defaultSpatialSpec()) { it } +
+            scaleOut(motion.defaultSpatialSpec(), targetScale = 0.92f)
 
 fun MaterialNavGraphBuilder.flatComposable(
     destination: Destination,
     hasContinuousChildren: Boolean = false,
     enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        fadeThroughIn()
+        EnterTransition.None
     },
     exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        if (hasContinuousChildren) sharedAxisXOut(forward = true) else fadeThroughOut()
+        // Hidden under the incoming screen on a tab switch; visible behind a pushed child.
+        pushOut()
     },
     popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (hasContinuousChildren) sharedAxisXIn(forward = false) else fadeThroughIn()
+        popIn()
     },
     popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        predictiveBackOut()
+        ExitTransition.None
     },
     content: @Composable NavigationDestinationScope.() -> Unit
 ) {
@@ -135,16 +129,16 @@ fun MaterialNavGraphBuilder.continuousComposable(
     destination: Destination,
     hasContinuousChildren: Boolean = false,
     enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        sharedAxisXIn(forward = true)
+        pushIn()
     },
     exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        if (hasContinuousChildren) sharedAxisXOut(forward = true) else fadeThroughOut()
+        pushOut()
     },
     popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (hasContinuousChildren) sharedAxisXIn(forward = false) else fadeThroughIn()
+        popIn()
     },
     popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        predictiveBackOut() + slideOutHorizontally(motion.defaultSpatialSpec()) { it / 8 }
+        popOut()
     },
     content: @Composable NavigationDestinationScope.() -> Unit
 ) = flatComposable(

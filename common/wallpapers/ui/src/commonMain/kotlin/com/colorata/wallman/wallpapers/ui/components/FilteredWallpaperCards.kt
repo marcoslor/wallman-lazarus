@@ -1,18 +1,21 @@
 package com.colorata.wallman.wallpapers.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridItemScope
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -22,26 +25,26 @@ import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import com.colorata.wallman.core.data.Strings
-import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.ui.components.WallManTopAppBar
-import com.colorata.wallman.core.ui.list.animatedAsGridAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
-import com.colorata.wallman.core.ui.list.visibilityItemsIndexed
 import com.colorata.wallman.core.ui.modifiers.withoutHorizontalPadding
 import com.colorata.wallman.core.ui.theme.LocalPaddings
-import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
 import com.colorata.wallman.core.ui.theme.screenPadding
 import com.colorata.wallman.core.ui.theme.spacing
 import com.colorata.wallman.core.ui.util.LocalWindowSizeConfiguration
@@ -50,10 +53,20 @@ import com.colorata.wallman.wallpapers.WallpaperI
 import kotlinx.collections.immutable.ImmutableList
 
 /**
- * Shared wallpaper grid used by Explore and category details:
- * large flexible top app bar (collapses on scroll), optional full-width header slot (the featured
- * carousel on Explore), a responsive grid of hero cards, and an extended "Shuffle" FAB that
- * collapses to its icon once the user scrolls.
+ * Masonry rhythm for the gallery: cards alternate between tall (close to a phone's proportions)
+ * and shorter crops. The staggered grid drops each card into the shortest column, so the wall
+ * never lines up into rows.
+ */
+private val gridRhythm = floatArrayOf(0.66f, 0.84f, 0.92f, 0.7f, 0.8f, 0.62f)
+
+/**
+ * Wallpaper gallery used by Explore and category details: a staggered (masonry) grid of
+ * wallpapers, a section heading with the count, and an extended "Shuffle" FAB that collapses to
+ * its icon once the user scrolls.
+ *
+ * With a [header] (Explore), the header scrolls with the content and replaces the top app bar;
+ * the status bar gets a surface-coloured protection strip. Without one (category details), a
+ * large flexible top app bar with [name], [description] and a back button is used.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -61,7 +74,7 @@ fun FilteredWallpaperCards(
     onClick: (WallpaperI) -> Unit,
     name: String,
     modifier: Modifier = Modifier,
-    startItem: @Composable (LazyGridItemScope.(contentPadding: PaddingValues) -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null,
     description: String = "",
     wallpapers: ImmutableList<WallpaperI>,
     onRandomWallpaper: () -> Unit,
@@ -76,13 +89,7 @@ fun FilteredWallpaperCards(
             else -> 4
         }
     }
-    val gridState = rememberLazyGridState()
-    val sortedWallpapers =
-        rememberVisibilityList { wallpapers }.animatedAsGridAtLaunch(
-            cells = columns,
-            gridState = gridState,
-            indexOffset = if (startItem != null || sectionTitle != null) 1 else 0
-        )
+    val gridState = rememberLazyStaggeredGridState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val fabExpanded by remember {
         derivedStateOf { gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset < 200 }
@@ -93,9 +100,9 @@ fun FilteredWallpaperCards(
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+            .then(if (header == null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier),
         topBar = {
-            WallManTopAppBar(
+            if (header == null) WallManTopAppBar(
                 title = name,
                 subtitle = description.takeIf { it.isNotBlank() },
                 scrollBehavior = scrollBehavior,
@@ -116,59 +123,83 @@ fun FilteredWallpaperCards(
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         val layoutDirection = LocalLayoutDirection.current
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            state = gridState,
-            contentPadding = PaddingValues(
-                top = padding.calculateTopPadding() + MaterialTheme.spacing.small,
-                bottom = bottomInset + 112.dp,
-                start = horizontal + padding.calculateStartPadding(layoutDirection),
-                end = horizontal + padding.calculateEndPadding(layoutDirection)
-            ),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            modifier = Modifier.testTag("WallpaperList")
-        ) {
-            if (startItem != null || sectionTitle != null) {
-                item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
-                    Box {
-                        androidx.compose.foundation.layout.Column {
-                            if (startItem != null) {
-                                // The header can bleed to the screen edges (carousel).
-                                Box(
-                                    Modifier
-                                        .withoutHorizontalPadding(horizontal)
-                                        .padding(bottom = MaterialTheme.spacing.extraLarge)
-                                ) {
-                                    startItem(PaddingValues(horizontal = horizontal))
-                                }
-                            }
-                            if (sectionTitle != null) Text(
-                                sectionTitle,
-                                style = MaterialTheme.typography.titleLargeEmphasized,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(
-                                    start = MaterialTheme.spacing.extraSmall,
-                                    bottom = MaterialTheme.spacing.small
-                                )
-                            )
-                        }
+        Box(Modifier.fillMaxSize()) {
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(columns),
+                state = gridState,
+                contentPadding = PaddingValues(
+                    top = padding.calculateTopPadding() + MaterialTheme.spacing.small,
+                    bottom = bottomInset + 112.dp,
+                    start = horizontal + padding.calculateStartPadding(layoutDirection),
+                    end = horizontal + padding.calculateEndPadding(layoutDirection)
+                ),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                verticalItemSpacing = MaterialTheme.spacing.large,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("WallpaperList")
+            ) {
+                if (header != null) {
+                    item(span = StaggeredGridItemSpan.FullLine, contentType = "header") {
+                        // The header may bleed to the screen edges (carousel).
+                        Box(Modifier.withoutHorizontalPadding(horizontal)) { header() }
                     }
                 }
+                if (sectionTitle != null) {
+                    item(span = StaggeredGridItemSpan.FullLine, contentType = "section") {
+                        SectionHeading(sectionTitle, wallpapers.size)
+                    }
+                }
+                itemsIndexed(
+                    wallpapers,
+                    key = { _, it -> it.hashCode() },
+                    contentType = { _, _ -> "wallpaper" }
+                ) { index, wallpaper ->
+                    WallpaperCard(
+                        wallpaper = wallpaper,
+                        aspectRatio = gridRhythm[index % gridRhythm.size],
+                        modifier = Modifier
+                            .animateItem()
+                            .testTag("Wallpaper"),
+                        onClick = { onClick(wallpaper) }
+                    )
+                }
             }
-            visibilityItemsIndexed(
-                sortedWallpapers,
-                key = { _, it -> it.hashCode() },
-                transition = { _, _ -> MaterialTheme.animation.emphasizedEnterExit() }
-            ) { _, wallpaper ->
-                WallpaperCard(
-                    wallpaper = wallpaper,
-                    modifier = Modifier
-                        .animateItem()
-                        .testTag("Wallpaper"),
-                    onClick = { onClick(wallpaper) }
+            if (header != null) {
+                // Status bar protection while the gallery scrolls underneath it.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsTopHeight(WindowInsets.statusBars)
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
                 )
             }
         }
+    }
+}
+
+/** "All wallpapers" in poster type with the number of wallpapers next to it. */
+@Composable
+private fun SectionHeading(title: String, count: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(top = MaterialTheme.spacing.large, bottom = MaterialTheme.spacing.extraSmall),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineLargeEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .semantics { heading() }
+        )
+        Text(
+            count.toString(),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }

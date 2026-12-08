@@ -31,7 +31,6 @@ configuration {
 
         +projects.common.settings.overview.ui
         +projects.common.settings.about.ui
-        +projects.common.settings.animation.ui
         +projects.common.settings.memory.ui
         +projects.common.settings.mirror.ui
     }

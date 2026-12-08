@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,23 +50,26 @@ import com.colorata.wallman.wallpapers.shortName
 import com.colorata.wallman.wallpapers.walls
 
 /**
- * Grid card: the wallpaper preview is the hero. On press the corners morph from extra-large to
- * fully round and the card squishes slightly, both on the theme's fast spatial spring.
+ * Gallery card for the masonry grid. The image is the card: no container, just the picture at
+ * the [aspectRatio] the grid's rhythm asks for, with a caption underneath. Pressing it rounds the
+ * corners further and squishes it slightly on the fast spatial spring, so the touch is felt on
+ * the image itself.
  */
 @Composable
 fun WallpaperCard(
     wallpaper: WallpaperI,
     modifier: Modifier = Modifier,
+    aspectRatio: Float = 0.8f,
     onClick: () -> Unit = { }
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val motion = MaterialTheme.motionScheme
     val corner by animateDpAsState(
-        if (pressed) 64.dp else 28.dp, motion.fastSpatialSpec(), label = "Card corner"
+        if (pressed) 56.dp else 24.dp, motion.fastSpatialSpec(), label = "Card corner"
     )
     val scale by animateFloatAsState(
-        if (pressed) 0.95f else 1f, motion.fastSpatialSpec(), label = "Card scale"
+        if (pressed) 0.96f else 1f, motion.fastSpatialSpec(), label = "Card scale"
     )
     val name = rememberString(string = remember(wallpaper) { wallpaper.shortName() })
     val count = remember(wallpaper) { wallpaper.maxWallpaperCount() }
@@ -75,10 +80,9 @@ fun WallpaperCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(corner))
             .clickable(
                 interactionSource = interactionSource,
-                indication = androidx.compose.material3.ripple(),
+                indication = null,
                 role = Role.Button,
                 onClick = onClick
             )
@@ -89,10 +93,12 @@ fun WallpaperCard(
     ) {
         Box(
             modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(aspectRatio)
                 .clip(RoundedCornerShape(corner))
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .fillMaxWidth()
-                .aspectRatio(0.8f)
+                // The ripple lives on the image so it follows the morphing corners.
+                .indication(interactionSource, ripple())
         ) {
             Image(
                 bitmap = bitmapAsset(remember(wallpaper) { wallpaper.firstPreviewRes() }),
@@ -133,11 +139,7 @@ fun WallpaperCard(
             maxLines = 2,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    start = MaterialTheme.spacing.small,
-                    end = MaterialTheme.spacing.small,
-                    bottom = MaterialTheme.spacing.small
-                )
+                .padding(horizontal = MaterialTheme.spacing.extraSmall)
         )
     }
 }

@@ -2,6 +2,7 @@ package com.colorata.wallman.categories.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colorata.wallman.categories.api.CategoryDetailsDestination
@@ -12,6 +13,8 @@ import com.colorata.wallman.core.data.continuousComposable
 import com.colorata.wallman.core.data.parameter
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
+import com.colorata.wallman.core.ui.theme.WallManContentTheme
+import com.colorata.wallman.wallpapers.firstPreviewRes
 import com.colorata.wallman.wallpapers.WallpapersModule
 import com.colorata.wallman.wallpapers.ui.components.FilteredWallpaperCards
 
@@ -32,6 +35,19 @@ fun CategoryDetailsScreen(module: WallpapersModule, categoryIndex: Int, modifier
 
 @Composable
 private fun CategoryDetailsScreen(
+    state: CategoryDetailsViewModel.CategoryDetailsScreenState,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Same colours as the category's card: the page reads as that card opened up.
+    val lead = state.wallpapers.firstOrNull()
+    WallManContentTheme(remember(lead) { lead?.firstPreviewRes() }) {
+        CategoryWallpapers(state, onBack, modifier)
+    }
+}
+
+@Composable
+private fun CategoryWallpapers(
     state: CategoryDetailsViewModel.CategoryDetailsScreenState,
     onBack: () -> Unit,
     modifier: Modifier = Modifier

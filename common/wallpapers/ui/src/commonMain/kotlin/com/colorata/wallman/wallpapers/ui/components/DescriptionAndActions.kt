@@ -1,13 +1,7 @@
 package com.colorata.wallman.wallpapers.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,22 +42,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.colorata.wallman.core.data.Polyglot
 import com.colorata.wallman.core.data.Strings
 import com.colorata.wallman.core.data.bitmapAsset
 import com.colorata.wallman.core.data.formatted
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.ui.LightDarkPreview
-import com.colorata.wallman.core.ui.animation.animateVisibility
-import com.colorata.wallman.core.ui.list.VisibilityList
-import com.colorata.wallman.core.ui.list.animatedAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
+import com.colorata.wallman.core.ui.components.WallpaperPalette
 import com.colorata.wallman.core.ui.modifiers.disabledWhen
-import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.ui.theme.WallManPreviewTheme
-import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
 import com.colorata.wallman.core.ui.theme.spacing
 import com.colorata.wallman.ui.icons.SdCard
 import com.colorata.wallman.wallpapers.BaseWallpaper
@@ -78,73 +67,48 @@ import com.colorata.wallman.wallpapers.walls
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
-/** Title, description, type toggle, info chips and variants of the details screen. */
+/**
+ * Name (poster type), description, wallpaper palette, type toggle, info chips and variants of the
+ * details screen. Text changes with the selected variant immediately; no entrance animation.
+ */
 @Composable
 internal fun DescriptionAndActions(
     state: WallpaperDetailsViewModel.WallpaperDetailsScreenState,
-    visibilityList: VisibilityList<Unit>,
     modifier: Modifier = Modifier
 ) {
-    val transition = MaterialTheme.animation.emphasizedEnterExit()
     val wallpaper = state.wallpaper
     val selectedBaseWallpaper = state.selectedWallpaper
     Column(
         modifier,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large)
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraLarge)
     ) {
-        Column(
-            Modifier.animateVisibility(visibilityList.visible[1], transition),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
-        ) {
-            AnimatedPolyglot(
-                selectedBaseWallpaper.previewName,
-                style = MaterialTheme.typography.displaySmallEmphasized
+        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
+            Text(
+                rememberString(selectedBaseWallpaper.previewName),
+                style = MaterialTheme.typography.displayMediumEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() }
             )
-            AnimatedPolyglot(
-                selectedBaseWallpaper.description,
+            Text(
+                rememberString(selectedBaseWallpaper.description),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            WallpaperPalette(Modifier.padding(top = MaterialTheme.spacing.small))
         }
         WallpaperTypeToggle(
             supportsDynamicWallpaper = remember(wallpaper) { wallpaper.supportsDynamicWallpapers() },
             selectedWallpaperType = state.selectedWallpaperType,
             onSelect = { state.onEvent(WallpaperDetailsScreenEvent.SelectWallpaperType(it)) },
             disableNotSelected = state.selectorsDisabled,
-            modifier = Modifier.animateVisibility(visibilityList.visible[2], transition)
         )
-        InfoChips(
-            state,
-            Modifier.animateVisibility(visibilityList.visible[3], transition)
-        )
+        InfoChips(state)
         if (state.wallpaperVariants.size > 1) Variants(
             state.wallpaperVariants,
             selectedWallpaper = state.selectedWallpaper,
             onClick = { state.onEvent(WallpaperDetailsScreenEvent.SelectBaseWallpaper(it)) },
             disableNotSelected = state.selectorsDisabled,
-            modifier = Modifier.animateVisibility(visibilityList.visible[4], transition)
         )
-    }
-}
-
-@Composable
-private fun AnimatedPolyglot(
-    text: Polyglot,
-    style: androidx.compose.ui.text.TextStyle,
-    modifier: Modifier = Modifier,
-    color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface,
-) {
-    val motion = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = text,
-        transitionSpec = {
-            (slideInHorizontally(motion.defaultSpatialSpec()) { it / 8 } + fadeIn(motion.defaultEffectsSpec()))
-                .togetherWith(fadeOut(motion.fastEffectsSpec())) using SizeTransform(clip = false)
-        },
-        label = "Text",
-        modifier = modifier
-    ) { animated ->
-        Text(text = rememberString(animated), style = style, color = color)
     }
 }
 
@@ -270,8 +234,9 @@ private fun Variants(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
         Text(
             rememberString(Strings.variants),
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            color = MaterialTheme.colorScheme.onSurface
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.semantics { heading() }
         )
         Row(
             Modifier
@@ -325,7 +290,7 @@ private fun DescriptionAndActionsPreview() {
                 selectedWallpaperType = WallpaperI.SelectedWallpaperType.Dynamic,
                 wallpaper = walls[0],
                 wallpaperVariants = persistentListOf()
-            ) {}, visibilityList = rememberVisibilityList(count = 10).animatedAtLaunch()
+            ) {}
         )
     }
 }

@@ -38,19 +38,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.colorata.wallman.core.data.Destinations
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
 import com.colorata.wallman.core.data.Strings
-import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.data.bitmapAsset
 import com.colorata.wallman.core.data.continuousComposable
 import com.colorata.wallman.core.data.mutate
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
-import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.components.SettingsScaffold
 import com.colorata.wallman.core.ui.components.settingsItemWidth
-import com.colorata.wallman.core.ui.list.animatedAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
-import com.colorata.wallman.core.ui.shapes.wallpaperShapeFor
-import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
 import com.colorata.wallman.core.ui.theme.spacing
 import com.colorata.wallman.settings.memory.api.MemoryDestination
 import com.colorata.wallman.settings.memory.viewmodel.CacheViewModel
@@ -86,10 +80,9 @@ private fun CacheScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val packs = rememberVisibilityList {
+    val packs = remember {
         WallpaperPacks.entries.mutate { removeAll { pack -> !pack.includesDynamic } }
-    }.animatedAtLaunch()
-    val transition = MaterialTheme.animation.emphasizedEnterExit()
+    }
     SettingsScaffold(
         title = rememberString(Strings.memoryOptimization),
         subtitle = rememberString(Strings.keepYourMemoryFree),
@@ -108,7 +101,6 @@ private fun CacheScreen(
                 modifier = Modifier
                     .settingsItemWidth()
                     .fillMaxWidth()
-                    .animateVisibility(packs.visible[index], transition)
             )
         }
     }
@@ -143,7 +135,7 @@ private fun CachePackRow(
                     contentDescription = null,
                     modifier = Modifier
                         .size(72.dp)
-                        .clip(wallpaperShapeFor(pack.name).toShape()),
+                        .clip(RoundedCornerShape(20.dp)),
                     contentScale = ContentScale.Crop
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
