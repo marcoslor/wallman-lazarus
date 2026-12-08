@@ -33,7 +33,7 @@ internal fun Configuration.apply(project: Project) {
         androidTarget()
         sourceSets.all {
             languageSettings {
-                languageVersion = "2.0"
+                languageVersion = "1.9"
             }
         }
         sourceSets.apply {

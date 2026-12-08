@@ -38,6 +38,10 @@ object Strings {
     val browserNotInstalled =
         simplifiedLocaleOf("Browser is not installed", "Браузер не установлен")
     val permissionNeeded = simplifiedLocaleOf("Permission needed", "Нужно разрешение")
+    val locationPermission =
+        simplifiedLocaleOf("Location permission", "Доступ к геолокации")
+    val appSettingsNotAvailable =
+        simplifiedLocaleOf("Couldn't open app settings", "Не удалось открыть настройки приложения")
     val permissionNeededDescription =
         simplifiedLocaleOf(
             "WallMan needs \"Install unknown apps\" permission because wallpaper " +
@@ -60,13 +64,10 @@ object Strings {
     val cancel = simplifiedLocaleOf("Cancel", "Отмена")
     val download = simplifiedLocaleOf("Download", "Скачать")
     val downloadManager = simplifiedLocaleOf("Download Manager", "Менеджер загрузки")
-    val downloading = simplifiedLocaleOf("Downloading", "Скачивание")
     val errors = simplifiedLocaleOf("Errors", "Ошибки")
     val clearCache = simplifiedLocaleOf("Clear cache", "Очистить кеш")
-    val original = simplifiedLocaleOf("Original", "Оригинал")
     val mirrors = simplifiedLocaleOf("Mirrors", "Зеркала")
     val mirror = simplifiedLocaleOf("Mirror", "Зеркало")
-    val mirror1 = simplifiedLocaleOf("Mirror 1", "Зеркало 1")
     val githubMirror = simplifiedLocaleOf("Github Mirror", "Зеркало Github")
     val githackMirror = simplifiedLocaleOf("Githack Mirror", "Зеркало Githack")
 
@@ -74,16 +75,14 @@ object Strings {
     val versionOfWallMan = simplifiedLocaleOf("Version of WallMan", "Версия WallMan")
     val developer = simplifiedLocaleOf("Developer", "Разработчик")
     val colorata = simplifiedLocaleOf("Colorata", "Colorata")
-    val groupInTelegram = simplifiedLocaleOf("Group in Telegram", "Группа в Telegram")
     val tapToOpen = simplifiedLocaleOf("Tap to open", "Нажмите, чтобы открыть")
-    val gitlab = simplifiedLocaleOf("Gitlab", "Gitlab")
-    val supportWithQiwi = simplifiedLocaleOf("Support with Qiwi", "Поддержать с помощью Qiwi")
+    val github = simplifiedLocaleOf("GitHub", "GitHub")
     val reportBug = simplifiedLocaleOf("Report bug", "Сообщить об ошибке")
     val copyLogs = simplifiedLocaleOf("Copy logs", "Скопировать журнал сообщений")
     val logs = simplifiedLocaleOf("Logs", "Журнал сообщений")
     val tapToCopy = simplifiedLocaleOf("Tap to copy", "Нажмите, чтобы скопировать")
-    val requiresAccountInGitlab =
-        simplifiedLocaleOf("Requires account on Gitlab", "Необходим аккаунт на Gitlab")
+    val requiresAccountInGithub =
+        simplifiedLocaleOf("Requires a GitHub account", "Требуется аккаунт GitHub")
 
     val animations = simplifiedLocaleOf("Animations", "Анимации")
     val animationsDescription = simplifiedLocaleOf("Customize app animations", "Настройте анимации приложения")

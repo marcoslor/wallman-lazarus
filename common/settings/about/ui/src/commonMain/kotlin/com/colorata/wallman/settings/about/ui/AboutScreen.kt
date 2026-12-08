@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +68,6 @@ import com.colorata.wallman.settings.about.api.AboutDestination
 import com.colorata.wallman.settings.about.viewmodel.AboutViewModel
 import com.colorata.wallman.ui.icons.BugReport
 import com.colorata.wallman.ui.icons.Code
-import com.colorata.wallman.ui.icons.CurrencyRuble
 import kotlinx.collections.immutable.persistentListOf
 
 context(CoreModule)
@@ -225,23 +223,13 @@ private fun AboutScreenPreview() {
                         Icons.Default.Person
                     ) {},
                     AboutViewModel.AboutItem(
-                        Strings.groupInTelegram,
-                        Strings.tapToOpen,
-                        Icons.Default.Send
-                    ) {},
-                    AboutViewModel.AboutItem(
-                        Strings.gitlab,
+                        Strings.github,
                         Strings.tapToOpen,
                         Icons.Default.Code
                     ) {},
                     AboutViewModel.AboutItem(
-                        Strings.supportWithQiwi,
-                        Strings.tapToOpen,
-                        Icons.Default.CurrencyRuble
-                    ) {},
-                    AboutViewModel.AboutItem(
                         Strings.reportBug,
-                        Strings.requiresAccountInGitlab,
+                        Strings.requiresAccountInGithub,
                         Icons.Default.BugReport
                     ) {
 

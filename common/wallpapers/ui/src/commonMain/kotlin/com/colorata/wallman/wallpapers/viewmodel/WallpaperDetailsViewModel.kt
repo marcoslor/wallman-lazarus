@@ -132,6 +132,8 @@ class WallpaperDetailsViewModel(
     }
 
     private fun onDownloadClick() {
+        // Static-only packs have no APK to fetch or install; never offer it.
+        if (!wallpaper.parent.includesDynamic) return
         viewModelScope.launchIO({ logger.throwable(it) }) {
             when (downloadState.value) {
                 DynamicWallpaper.DynamicWallpaperCacheState.Cached -> {
@@ -270,6 +272,11 @@ class WallpaperDetailsViewModel(
         val selectorsDisabled = action is WallpaperI.ActionType.Installing ||
                 cacheState == DynamicWallpaper.DynamicWallpaperCacheState.Downloading
 
+        // Android 10+ blocks permission dialogs launched from a background WallpaperService,
+        // so the pack's location permission can only be granted from its App Settings page.
+        val showLocationPermissionShortcut =
+            wallpaper.parent.usesLocation && selectedType == WallpaperI.SelectedWallpaperType.Dynamic && cacheState == DynamicWallpaper.DynamicWallpaperCacheState.Installed
+
         return@lazyMolecule WallpaperDetailsScreenState(
             wallpaper = wallpaper,
             selectedWallpaper = selectedWallpaper,
@@ -280,6 +287,7 @@ class WallpaperDetailsViewModel(
             actionType = action,
             showPermissionRequest = showPermissionRequest,
             showPerformanceWarning = showPerformanceWarning,
+            showLocationPermissionShortcut = showLocationPermissionShortcut,
             selectorsDisabled = selectorsDisabled
         ) { event ->
             when (event) {
@@ -306,6 +314,10 @@ class WallpaperDetailsViewModel(
                     this.showPermissionRequest.value = false
                 }
 
+                WallpaperDetailsScreenEvent.GoToLocationSettings -> {
+                    intentHandler.openAppSettings(wallpaper.parent.packageName)
+                }
+
                 WallpaperDetailsScreenEvent.ProceedPerformanceWarning -> {
                     performanceWarningProceeded.value = true
                     this.showPerformanceWarning.value = false
@@ -330,6 +342,7 @@ class WallpaperDetailsViewModel(
         val actionType: WallpaperI.ActionType,
         val showPermissionRequest: Boolean = false,
         val showPerformanceWarning: Boolean = false,
+        val showLocationPermissionShortcut: Boolean = false,
         val selectorsDisabled: Boolean = false,
         val onEvent: (WallpaperDetailsScreenEvent) -> Unit
     )
@@ -349,6 +362,8 @@ class WallpaperDetailsViewModel(
         data object DismissPermissionRequest : WallpaperDetailsScreenEvent
 
         data object GoToInstallAppsPermissionsPage : WallpaperDetailsScreenEvent
+
+        data object GoToLocationSettings : WallpaperDetailsScreenEvent
 
         data object ProceedPerformanceWarning : WallpaperDetailsScreenEvent
         data object DismissPerformanceWarning : WallpaperDetailsScreenEvent

@@ -26,9 +26,11 @@ class SystemProviderImpl(
 
     override val filesDirectoryPath: String by lazy { context.filesDir.absolutePath }
     override val cacheDirectoryPath: String by lazy { context.cacheDir.absolutePath }
-    override val externalCacheDirectoryPath by lazy { context.externalCacheDir?.absolutePath ?: "" }
+    override val externalCacheDirectoryPath by lazy {
+        context.externalCacheDir?.absolutePath ?: context.cacheDir.absolutePath
+    }
     override val externalFilesDirectoryPath by lazy {
-        context.getExternalFilesDir(null)?.absolutePath ?: ""
+        context.getExternalFilesDir(null)?.absolutePath ?: context.filesDir.absolutePath
     }
 
     override fun filesInDirectory(path: String): StateFlow<List<String>> {

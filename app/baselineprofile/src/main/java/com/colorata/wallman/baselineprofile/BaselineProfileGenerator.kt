@@ -39,7 +39,7 @@ class BaselineProfileGenerator {
 
     @Test
     fun generate() {
-        rule.collect("com.colorata.wallman", maxIterations = 3) {
+        rule.collect("com.marcoslor.wallman", maxIterations = 3) {
             // This block defines the app's critical user journey. Here we are interested in
             // optimizing for app startup. But you can also navigate and scroll
             // through your most important UI.

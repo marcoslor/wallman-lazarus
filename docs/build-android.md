@@ -13,7 +13,7 @@ Sample `local.properties`:
 sdk.dir=/home/user/Android/Sdk
 ```
 
-Make sure that your Gradle java version is 18(e.g. coretto-18). In `Android Studio` it's located
+Make sure that your Gradle java version is 17(e.g. openjdk-17). In `Android Studio` it's located
 at `Settings -> Build, Execution, Deployment -> Build tools -> Gradle -> Gradle JDK`
 
 To generate baseline profile, there is pre-defined run configuration for `IntelliJ Idea`
@@ -24,9 +24,10 @@ If device API >= 33, no extra work needed and generating profiles can be done on
 (also note that generating profiles won't work on security-hardened Android versions, e.g.
 GrapheneOS).
 
-To run in release build variant, create `key.jks` file. Also fill `storePassword`, `keyAlias`
-and `keyPassword` with real ones
-in [gradle.properties](../gradle.properties)
+Release builds are signed when signing material is provided, and built unsigned otherwise.
+Signing never lives in the repository: pass a `keystore.env` file with `KEYSTORE_PATH`,
+`KEYSTORE_ALIAS`, `KEYSTORE_PASS` and `KEY_PASS`, either through the environment or through
+`-PwallmanKeystoreEnv=/absolute/path/to/keystore.env`.
 ## Running & packaging
 
 To run on device, just run play button in `Intellij Idea` or `Android Studio`(or run gradle

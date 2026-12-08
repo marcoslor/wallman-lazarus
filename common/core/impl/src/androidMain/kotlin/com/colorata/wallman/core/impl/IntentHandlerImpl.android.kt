@@ -43,17 +43,27 @@ class IntentHandlerImpl(private var context: Context) : IntentHandler {
 
     override fun goToLiveWallpaper(packageName: String, serviceName: String) {
         runResulting {
-            val component = ComponentName(
-                packageName,
-                serviceName
-            )
-            Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-                .apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component)
-                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                }
-                .start()
+            val pm = context.packageManager
+            // serviceName is fully qualified (Wallpaper.fullServiceName()); ComponentName(pkg, fqcn) is correct.
+            val direct = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).apply {
+                putExtra(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    ComponentName(packageName, serviceName)
+                )
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            val chooser = Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // No Settings.ACTION_WALLPAPER_SETTINGS exists; ACTION_SET_WALLPAPER is the platform
+            // action that opens the wallpaper picker/settings.
+            val settings = Intent(Intent.ACTION_SET_WALLPAPER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val target = listOf(direct, chooser, settings)
+                .firstOrNull { it.resolveActivity(pm) != null }
+                ?: error("no wallpaper picker")
+            if (target !== direct) showToast(Strings.wallpaperNotFound.value)
+            // FLAG_ACTIVITY_CLEAR_TOP is deliberately absent: it can finish the caller.
+            target.start()
         }.onError {
             showToast(Strings.wallpaperNotFound.value)
         }
@@ -84,6 +94,17 @@ class IntentHandlerImpl(private var context: Context) : IntentHandler {
 
     override fun goToPermissionPage(page: PermissionPage) {
         page.toIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).start()
+    }
+
+    override fun openAppSettings(packageName: String) {
+        runResulting {
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null)
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).start()
+        }.onError {
+            showToast(Strings.appSettingsNotAvailable.value)
+        }
     }
 
     private fun PermissionPage.toIntent() = when (this) {

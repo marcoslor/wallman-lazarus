@@ -14,6 +14,8 @@ interface IntentHandler {
 
     fun goToPermissionPage(page: PermissionPage)
 
+    fun openAppSettings(packageName: String)
+
     fun exit()
 
 }

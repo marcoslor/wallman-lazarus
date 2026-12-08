@@ -1,10 +1,4 @@
 [versions]
-app_targetsdk = "34"
-app_compilesdk = "34"
-app_minsdk = "26"
-app_versioncode = "5"
-app_versionname = "Tiramisu01"
-
 compose = "1.6.0-alpha08"
 compose_compiler = "1.5.4"
 compose_material3 = "1.2.0-alpha10"

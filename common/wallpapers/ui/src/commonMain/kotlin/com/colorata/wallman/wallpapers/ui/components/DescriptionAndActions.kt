@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,6 +24,7 @@ import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.data.formatted
 import com.colorata.wallman.core.data.materialSharedAxisX
 import com.colorata.wallman.core.data.mutate
+import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.ui.LightDarkPreview
 import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.list.VisibilityList
@@ -101,6 +106,12 @@ internal fun DescriptionAndActions(
             val index = chips.indexOf(it)
             if (index == 0) state.onEvent(WallpaperDetailsViewModel.WallpaperDetailsScreenEvent.GoToMaps)
         }, Modifier.animateVisibility(visibilityList.visible[4], animationSpec))
+        if (state.showLocationPermissionShortcut) LocationPermissionAction(
+            onClick = {
+                state.onEvent(WallpaperDetailsViewModel.WallpaperDetailsScreenEvent.GoToLocationSettings)
+            },
+            Modifier.animateVisibility(visibilityList.visible[7], animationSpec)
+        )
         Variants(
             state.wallpaperVariants,
             selectedWallpaper = state.selectedWallpaper,
@@ -114,6 +125,21 @@ internal fun DescriptionAndActions(
         )
         Spacer(Modifier.height(80.dp))
     }
+}
+
+@Composable
+private fun LocationPermissionAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(text = rememberString(Strings.locationPermission)) },
+        leadingIcon = {
+            Icon(imageVector = Icons.Default.Settings, contentDescription = "")
+        },
+        modifier = modifier
+    )
 }
 
 @Composable

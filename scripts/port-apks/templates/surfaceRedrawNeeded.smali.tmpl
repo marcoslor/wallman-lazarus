@@ -1,0 +1,34 @@
+.method public surfaceRedrawNeeded(Landroid/view/SurfaceHolder;)V
+    .locals 4
+    const/4 v2, 0x0
+    :wm_loop
+    const/16 v3, 0x1f4
+    if-ge v2, v3, :wm_done
+    iget-object v0, p0, L{O}$2;->this$0:L{O};
+    iget-object v0, v0, L{O};->engine:L{O}$UserAwareEngine;
+    if-eqz v0, :wm_done
+    invoke-virtual {v0}, L{O}$UserAwareEngine;->isLoaded()Z
+    move-result v0
+    if-nez v0, :wm_done
+    :try_start_wm
+    const-wide/16 v0, 0x2
+    invoke-static {v0, v1}, Ljava/lang/Thread;->sleep(J)V
+    :try_end_wm
+    .catch Ljava/lang/InterruptedException; {:try_start_wm .. :try_end_wm} :wm_catch
+    iget-object v0, p0, L{O}$2;->this$0:L{O};
+    invoke-static {v0}, L{O};->access$000(L{O};)Lcom/badlogic/gdx/backends/android/AndroidLiveWallpaper;
+    move-result-object v0
+    if-eqz v0, :wm_next
+    invoke-virtual {v0}, Lcom/badlogic/gdx/backends/android/AndroidLiveWallpaper;->getGraphics()Lcom/badlogic/gdx/Graphics;
+    move-result-object v0
+    if-eqz v0, :wm_next
+    invoke-interface {v0}, Lcom/badlogic/gdx/Graphics;->requestRendering()V
+    :wm_next
+    add-int/lit8 v2, v2, 0x1
+    goto :wm_loop
+    :wm_catch
+    move-exception v0
+    :wm_done
+    invoke-interface {p1, p0}, Landroid/view/SurfaceHolder;->removeCallback(Landroid/view/SurfaceHolder$Callback;)V
+    return-void
+.end method

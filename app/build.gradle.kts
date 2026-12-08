@@ -28,12 +28,3 @@ dependencies {
         +projects.common.widget.uiWidget
     }
 }
-
-gradle.taskGraph.whenReady {
-    val file = file(rootDir.absolutePath + "/app/build/outputs/apk/release/app-release.apk")
-    copy {
-        from(file.absolutePath)
-        into(rootDir.absolutePath)
-    }
-    println(file.absolutePath)
-}

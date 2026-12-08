@@ -3,7 +3,6 @@ package com.colorata.wallman.settings.about.viewmodel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,7 +23,6 @@ import com.colorata.wallman.settings.about.ui.EasterActivity
 import com.colorata.wallman.ui.icons.BugReport
 import com.colorata.wallman.ui.icons.Code
 import com.colorata.wallman.ui.icons.ContentCopy
-import com.colorata.wallman.ui.icons.CurrencyRuble
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -55,31 +53,19 @@ class AboutViewModel(
         Strings.colorata,
         Icons.Default.Person
     ) {
-        intentHandler.goToUrl("https://gitlab.com/Colorata")
+        intentHandler.goToUrl("https://github.com/Colorata")
     }, AboutItem(
-        Strings.groupInTelegram,
-        Strings.tapToOpen,
-        Icons.Default.Send
-    ) {
-        intentHandler.goToUrl("https://t.me/colorataNews")
-    }, AboutItem(
-        Strings.gitlab,
+        Strings.github,
         Strings.tapToOpen,
         Icons.Default.Code
     ) {
-        intentHandler.goToUrl("https://gitlab.com/Colorata/WallMan")
-    }, AboutItem(
-        Strings.supportWithQiwi,
-        Strings.tapToOpen,
-        Icons.Default.CurrencyRuble
-    ) {
-        intentHandler.goToUrl("https://qiwi.com/n/COLORATA")
+        intentHandler.goToUrl("https://github.com/marcoslor/wallman")
     }, AboutItem(
         Strings.reportBug,
-        Strings.requiresAccountInGitlab,
+        Strings.requiresAccountInGithub,
         Icons.Default.BugReport
     ) {
-        intentHandler.goToUrl("https://gitlab.com/Colorata/WallMan/issues")
+        intentHandler.goToUrl("https://github.com/marcoslor/wallman/issues")
     },
         AboutItem(
             Strings.copyLogs,

@@ -18,16 +18,6 @@ class ProjectConfiguration(project: Project) {
     val versionName =
         project.gradleProperty("app.versionName")
             ?: propertiesError("app.versionName")
-
-    val storePassword =
-        project.gradleProperty("signing.storePassword")
-            ?: propertiesError("signing.storePassword")
-    val keyAlias =
-        project.gradleProperty("signing.keyAlias")
-            ?: propertiesError("signing.keyAlias")
-    val keyPassword =
-        project.gradleProperty("signing.keyPassword")
-            ?: propertiesError("signing.keyPassword")
 }
 
 val Project.projectConfiguration: ProjectConfiguration
