@@ -13,19 +13,20 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import com.colorata.wallman.core.data.bitmapAsset
-import com.colorata.wallman.core.data.memoizeHash
 import com.colorata.wallman.core.ui.util.ProvideWindowSize
 import dev.sasikanth.material.color.utilities.hct.Hct
 import dev.sasikanth.material.color.utilities.quantize.QuantizerCelebi
 import dev.sasikanth.material.color.utilities.scheme.SchemeContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Uses Material Color Utilities api to find dominant color.
@@ -52,15 +53,20 @@ fun ImageBitmap.extractColorScheme(darkTheme: Boolean): ColorScheme {
     return SchemeContent(Hct.fromInt(dominant), darkTheme, 0.0).toColorScheme()
 }
 
-private val extractedColors =
-    memoizeHash({ assetName: String, (_, darkTheme) -> assetName to darkTheme }) { _: String, pair: Pair<ImageBitmap, Boolean> ->
-        val (bitmap, darkTheme) = pair
-        bitmap.extractColorScheme(darkTheme)
-    }
+/**
+ * Extracted schemes by (asset, dark theme). Concurrent: several cards extract on
+ * [Dispatchers.Default] at once. Two threads may race to extract the same asset; both results are
+ * identical, so the first one stored wins.
+ */
+private val extractedColors = ConcurrentHashMap<Pair<String, Boolean>, ColorScheme>()
 
 /** Extracts (or returns the memoized) scheme for [assetName] off the main thread. */
 suspend fun wallpaperColorScheme(assetName: String, bitmap: ImageBitmap, darkTheme: Boolean): ColorScheme =
-    withContext(Dispatchers.Default) { extractedColors(assetName, bitmap to darkTheme) }
+    withContext(Dispatchers.Default) {
+        val key = assetName to darkTheme
+        extractedColors[key]
+            ?: bitmap.extractColorScheme(darkTheme).let { extractedColors.putIfAbsent(key, it) ?: it }
+    }
 
 /**
  * Schemes already extracted, read during composition so a screen whose wallpaper was seen before
@@ -104,7 +110,9 @@ fun animateColorScheme(
     @Composable
     fun Color.animated(): Color {
         val animatable = remember { Animatable(this) }
-        LaunchedEffect(this, animate) {
+        // Keyed on the colour only: [animate] is read when a new target arrives, so flipping it
+        // later never restarts (and so never turns a snap into a wash).
+        LaunchedEffect(this) {
             if (animate) animatable.animateTo(this@animated, spec) else animatable.snapTo(this@animated)
         }
         return animatable.value
@@ -163,6 +171,8 @@ fun animateColorScheme(
     }
 }
 
+private class AppliedScheme(var scheme: ColorScheme? = null)
+
 /**
  * Themes [content] with the colours of the wallpaper [assetName]. Changing the asset (another
  * variant, the next carousel item) washes the whole scheme over on an effects spring so the
@@ -177,9 +187,11 @@ fun WallManContentTheme(
     content: @Composable () -> Unit
 ) {
     val extracted = rememberWallpaperColorScheme(assetName, darkTheme)
-    var hadScheme by remember { mutableStateOf(false) }
-    val animate = hadScheme
-    LaunchedEffect(extracted) { if (extracted != null) hadScheme = true }
+    // Whether a wallpaper scheme was already on screen before this composition. Updated after
+    // the frame commits (not in a coroutine), so the first scheme always snaps.
+    val applied = remember { AppliedScheme() }
+    val animate = applied.scheme != null && extracted != null
+    SideEffect { if (extracted != null) applied.scheme = extracted }
     val target = extracted ?: wallManColorScheme(darkTheme)
     val colorScheme = animateColorScheme(target, animate = animate)
     CompositionLocalProvider(

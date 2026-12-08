@@ -26,6 +26,9 @@ class MaterialNavGraphBuilder(
     /** Expressive motion scheme of the current theme; nav transitions are spring-based. */
     val motion: MotionScheme = MotionScheme.expressive(),
 ) {
+    /** Routes reachable from the navigation bar / rail; switching between them is instant. */
+    internal val topLevelRoutes = mutableSetOf<String>()
+
     fun composable(
         route: String,
         arguments: List<NamedNavArgument> = emptyList(),
@@ -71,8 +74,10 @@ fun NavigationDestinationScope.parameter(): NavigationDestinationScope = this
 /*
  * Navigation transitions: spatial only, no cross-fades.
  *
- * - Switching top-level destinations (navigation bar / rail) is an immediate swap: the selected
- *   destination indicator already explains the change, and a fade would only delay the content.
+ * - Switching top-level destinations (navigation bar / rail) is an immediate swap in both
+ *   directions: the selected destination indicator already explains the change. This holds even
+ *   when Navigation treats the switch as a pop (going back to the start destination), so no
+ *   push or pop motion ever runs between two tabs.
  * - Opening a child screen is a push along the X axis on the Expressive spatial spring: the new
  *   screen slides in over the previous one, which drifts a quarter of the way out.
  * - Going back reverses the push and scales the leaving screen down slightly. Navigation Compose
@@ -94,6 +99,11 @@ private fun MaterialNavGraphBuilder.popOut(): ExitTransition =
     slideOutHorizontally(motion.defaultSpatialSpec()) { it } +
             scaleOut(motion.defaultSpatialSpec(), targetScale = 0.92f)
 
+private fun MaterialNavGraphBuilder.isTabSwitch(
+    scope: AnimatedContentTransitionScope<NavBackStackEntry>,
+): Boolean = scope.initialState.destination.route in topLevelRoutes &&
+        scope.targetState.destination.route in topLevelRoutes
+
 fun MaterialNavGraphBuilder.flatComposable(
     destination: Destination,
     hasContinuousChildren: Boolean = false,
@@ -111,14 +121,28 @@ fun MaterialNavGraphBuilder.flatComposable(
         ExitTransition.None
     },
     content: @Composable NavigationDestinationScope.() -> Unit
+) = destinationComposable(
+    destination, topLevel = true,
+    enterTransition, exitTransition, popEnterTransition, popExitTransition, content
+)
+
+private fun MaterialNavGraphBuilder.destinationComposable(
+    destination: Destination,
+    topLevel: Boolean,
+    enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
+    exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition,
+    popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
+    popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition,
+    content: @Composable NavigationDestinationScope.() -> Unit
 ) {
+    if (topLevel) topLevelRoutes += destination.name
     composable(
         destination.name,
         arguments = destination.arguments.map { it.toNavArgument() },
-        enterTransition = enterTransition,
-        exitTransition = exitTransition,
-        popEnterTransition = popEnterTransition,
-        popExitTransition = popExitTransition
+        enterTransition = { if (isTabSwitch(this)) EnterTransition.None else enterTransition() },
+        exitTransition = { if (isTabSwitch(this)) ExitTransition.None else exitTransition() },
+        popEnterTransition = { if (isTabSwitch(this)) EnterTransition.None else popEnterTransition() },
+        popExitTransition = { if (isTabSwitch(this)) ExitTransition.None else popExitTransition() },
     ) {
         val scope = remember { NavigationDestinationScopeImpl(it) }
         content(scope)
@@ -141,12 +165,7 @@ fun MaterialNavGraphBuilder.continuousComposable(
         popOut()
     },
     content: @Composable NavigationDestinationScope.() -> Unit
-) = flatComposable(
-    destination,
-    hasContinuousChildren,
-    enterTransition,
-    exitTransition,
-    popEnterTransition,
-    popExitTransition,
-    content
+) = destinationComposable(
+    destination, topLevel = false,
+    enterTransition, exitTransition, popEnterTransition, popExitTransition, content
 )

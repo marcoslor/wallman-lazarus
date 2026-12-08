@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -102,7 +103,8 @@ fun Navigation(startDestination: Destination = Destinations.MainDestination()) {
                 // Not using movableContentOf
                 // because it causes "node attached multiple times" exception
                 // and also ANR in android
-                Navigator(startDestination = startDestination)
+                // Clipped so a screen sliding out never draws over the rail beside it.
+                Navigator(Modifier.clipToBounds(), startDestination = startDestination)
             }
         }
     }

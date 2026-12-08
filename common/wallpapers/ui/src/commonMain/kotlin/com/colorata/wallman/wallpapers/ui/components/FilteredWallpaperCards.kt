@@ -158,9 +158,9 @@ fun FilteredWallpaperCards(
                     WallpaperCard(
                         wallpaper = wallpaper,
                         aspectRatio = gridRhythm[index % gridRhythm.size],
-                        modifier = Modifier
-                            .animateItem()
-                            .testTag("Wallpaper"),
+                        // No animateItem(): nothing here reorders, and its placement spring
+                        // lags the column width while the screen pushes in, so cards overlap.
+                        modifier = Modifier.testTag("Wallpaper"),
                         onClick = { onClick(wallpaper) }
                     )
                 }
