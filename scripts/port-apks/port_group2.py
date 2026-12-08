@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import common  # noqa: E402
 from common import (  # noqa: E402
+    PLACE_SEARCH_SMALI,
+    PLACES_DEAD_LISTENERS,
     ExactLine,
     ManifestOp,
     PackConfig,
@@ -28,6 +30,8 @@ from common import (  # noqa: E402
     coarse_op,
     exported_op,
     extract_libs_op,
+    feed_consts_patch,
+    feeds_check,
     framerate_patch,
     gps_check,
     gps_interval_patch,
@@ -36,6 +40,8 @@ from common import (  # noqa: E402
     netinfo_patch,
     pedantic_patch,
     pi_patches,
+    place_search_patches,
+    places_check,
     remove_element,
     remove_meta,
     remove_permission,
@@ -43,6 +49,7 @@ from common import (  # noqa: E402
     rr5_patch,
     rr2_site,
     set_attr_on_element,
+    storms_url_patch,
     sysprop_patch,
 )
 
@@ -90,9 +97,12 @@ P4 = PackConfig(
         *pedantic_patch(),
         gps_interval_patch(),
         framerate_patch(2),
+        *place_search_patches(),  # §A5.18
     ],
+    delete_paths=list(PLACES_DEAD_LISTENERS),
     inject_helper=True,
-    checks=[gps_check()],
+    extra_smali=PLACE_SEARCH_SMALI,
+    checks=[gps_check(), places_check()],
     expect={
         "exported": 10,
         "extract": 0,
@@ -109,6 +119,15 @@ P4 = PackConfig(
         "gps": 2,
         "framerate": 2,
         "egl_preserve": 1,
+        "places_init": 1,
+        "places_query": 1,
+        "places_item": 1,
+        "places_row": 1,
+        "places_bind": 2,
+        "places_click": 1,
+        "places_access": 1,
+        "places_result": 1,
+        "extra_smali": 5,
     },
 )
 
@@ -191,8 +210,12 @@ P5 = PackConfig(
         kill_patch(2),
         *pedantic_patch(),
         framerate_patch(2),
+        # §A5.17: storms only (com/google/pixel/livewallpaper/weather).
+        storms_url_patch(1),
+        feed_consts_patch(1),  # StormsProvider.STORMS_URL
     ],
     inject_helper=True,
+    checks=[feeds_check(wind=0, storms=1)],
     expect={
         "exported": 3,
         "extract": 0,
@@ -207,6 +230,8 @@ P5 = PackConfig(
         "pedantic": 1,
         "framerate": 2,
         "egl_preserve": 1,
+        "storms_url": 1,
+        "feed_consts": 1,
     },
 )
 

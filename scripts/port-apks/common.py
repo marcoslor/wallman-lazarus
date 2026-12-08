@@ -28,7 +28,8 @@ from typing import Callable, Sequence
 # --------------------------------------------------------------------------------------
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-HELPER_SRC = os.path.join(SCRIPT_DIR, "smali", "WallmanCompat.smali")
+SMALI_SRC_DIR = os.path.join(SCRIPT_DIR, "smali")
+HELPER_SRC = os.path.join(SMALI_SRC_DIR, "WallmanCompat.smali")
 REDRAW_TEMPLATE = os.path.join(SCRIPT_DIR, "templates", "surfaceRedrawNeeded.smali.tmpl")
 
 DEFAULT_APKS_ROOT = "/Users/marcos/dev/wallman-apks"
@@ -179,6 +180,9 @@ class PackConfig:
     inject_helper: bool = True
     expect: dict = field(default_factory=dict)
     videos: Sequence[VideoReencode] = ()
+    # Extra classes copied from scripts/port-apks/smali/<rel> into the pack's last smali
+    # dir at the same relative path (§A5.18). Counted as the `extra_smali` metric.
+    extra_smali: Sequence[str] = ()
     # Pack-specific post-patch invariants: callables (work) -> {metric: count}; the
     # returned counts join the patch metrics and are checked against `expect`.
     checks: Sequence[Callable] = ()
@@ -625,6 +629,27 @@ def inject_helper(work: str, source: str = HELPER_SRC) -> str:
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     shutil.copyfile(source, dest)
     return dest
+
+
+def inject_extra_smali(work: str, rels: Sequence[str], root: str = SMALI_SRC_DIR) -> dict:
+    """Copy each scripts/port-apks/smali/<rel> to <last smali dir>/<rel>. A class the
+    pack already defines, in any smali dir, is a collision and fails the pack."""
+    if not rels:
+        return {}
+    if len(set(rels)) != len(rels):
+        raise PatchCountError("extra_smali:duplicate", len(set(rels)), len(rels))
+    dest_root = last_smali_dir(work)
+    for rel in rels:
+        src = os.path.join(root, rel)
+        if not os.path.isfile(src):
+            raise PatchCountError("extra_smali:source", 1, 0, {rel: 0})
+        clash = [p for p in iter_files(work, os.path.join("smali*", rel))]
+        if clash:
+            raise PatchCountError("extra_smali:collision", 0, len(clash), {rel: len(clash)})
+        dest = os.path.join(dest_root, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(src, dest)
+    return {"extra_smali": len(rels)}
 
 
 def _sub_once(pattern: str, repl: str, text: str, what: str, flags=re.M) -> str:
@@ -1232,6 +1257,496 @@ def assert_clouds_https(work: str, expected: int) -> dict:
 
 def clouds_check(expected: int) -> Callable:
     return lambda work: assert_clouds_https(work, expected)
+
+
+# ---- §A5.17 wind and storm feeds from the WallMan live-weather branch -----------------
+
+# Published by the NOAA-GFS generator, format-compatible with the frozen Google files.
+# HTTPS is required: the storm task casts its connection to HttpsURLConnection.
+LIVE_WEATHER_BASE = "https://raw.githubusercontent.com/marcoslor/WallManAssets/live-weather/"
+LIVE_STORMS_URL = LIVE_WEATHER_BASE + "storm_locations"
+GSTATIC_WIND_BASE = "https://www.gstatic.com/pixel/livewallpaper/windy/"
+GSTATIC_STORMS_URL = "https://www.gstatic.com/pixel/livewallpaper/myworld/storm_locations"
+# Only ever compared with equals() to decide whether to inflate the body; never fetched.
+GSTATIC_STORMS_COMPRESSED = (
+    "https://www.gstatic.com/pixel/livewallpaper/temp/storm_locations.compressed"
+)
+_FEED_GAP = r"(?:[ \t]*(?:\.line \d+|\.local [^\n]*|\.end local [^\n]*)?\n)*"
+
+
+def _const_url_pattern(url: str) -> str:
+    # The closing quote right after the URL keeps `.../storm_locations.compressed` out.
+    return r'^([ \t]*const-string [vp]\d+, )"' + re.escape(url) + r'"$'
+
+
+def wind_url_patch(expect: int = 1) -> AnchoredRegexPatch:
+    """WindVectorField.requestGribUpdate: `GSTATIC_WIND_BASE + zoomLevel + ".jpg"` ->
+    `LIVE_WEATHER_BASE + zoomLevel + ".jpg"` (zoomLevel: gfs_wind_500 / gfs_wind_1000)."""
+    return AnchoredRegexPatch(
+        "wind_url", "smali*/**/*.smali", _const_url_pattern(GSTATIC_WIND_BASE),
+        r'\1"' + LIVE_WEATHER_BASE + '"', flags=re.M, expect=expect, anchor=GSTATIC_WIND_BASE,
+    )
+
+
+def storms_url_patch(expect: int = 1) -> AnchoredRegexPatch:
+    """StormsProvider$StormsUpdatingTask.doInBackground: the fetched storm_locations URL."""
+    return AnchoredRegexPatch(
+        "storms_url", "smali*/**/*.smali", _const_url_pattern(GSTATIC_STORMS_URL),
+        r'\1"' + LIVE_STORMS_URL + '"', flags=re.M, expect=expect, anchor=GSTATIC_STORMS_URL,
+    )
+
+
+_FEED_FIELD_NEW = {GSTATIC_WIND_BASE: LIVE_WEATHER_BASE, GSTATIC_STORMS_URL: LIVE_STORMS_URL}
+FEED_FIELD_PATTERN = (
+    r'^(\.field [^\n]*static final \w+:Ljava/lang/String; = )"('
+    + re.escape(GSTATIC_WIND_BASE) + "|" + re.escape(GSTATIC_STORMS_URL) + r')"$'
+)
+
+
+def feed_consts_patch(expect: int) -> RegexPatch:
+    """The javac-inlined `PROXY_SERVER_URL` / `STORMS_URL` constants. Nothing reads
+    them at runtime; rewritten so no frozen feed URL is left in the pack."""
+    return RegexPatch(
+        "feed_consts", "smali*/**/*.smali", FEED_FIELD_PATTERN,
+        lambda m: '%s"%s"' % (m.group(1), _FEED_FIELD_NEW[m.group(2)]),
+        flags=re.M, expect=expect,
+    )
+
+
+WIND_HOUR_ANCHOR = '"wind_field_"'
+WIND_HOUR_PATTERN = (
+    r"^(?P<i>[ \t]*)const/16 (?P<r>[vp]\d+), 0xa\n"
+    r"(?P<tail>" + _FEED_GAP
+    + r"[ \t]*invoke-virtual \{[vp]\d+, (?P=r)\}, Landroid/icu/util/Calendar;->get\(I\)I\n"
+    + _FEED_GAP + r"[ \t]*move-result (?P<h>[vp]\d+)\n"
+    + _FEED_GAP + r"[ \t]*rem-int/lit8 [vp]\d+, (?P=h), 0x6\n)"
+)
+
+
+def wind_hour_patch(expect: int = 1) -> AnchoredRegexPatch:
+    """The 6-hour wind cache slot reads Calendar.HOUR (0xa, 12-hour clock), so 00-05h
+    and 12-17h share a key and the afternoon refresh is skipped. Read HOUR_OF_DAY (0xb)."""
+    return AnchoredRegexPatch(
+        "wind_hour", "smali*/**/*.smali", WIND_HOUR_PATTERN,
+        r"\g<i>const/16 \g<r>, 0xb    # Calendar.HOUR_OF_DAY (was HOUR)\n\g<tail>",
+        flags=re.M, expect=expect, anchor=WIND_HOUR_ANCHOR,
+    )
+
+
+def _has_internet_permission(work: str) -> bool:
+    text = read_text(os.path.join(work, "AndroidManifest.xml"))
+    return _find_element_by(text, "uses-permission", "name", "android.permission.INTERNET") is not None
+
+
+def assert_live_feeds(work: str, wind: int, storms: int) -> dict:
+    """No frozen gstatic wind/storm URL is left anywhere; `wind` fetch bases and
+    `storms` fetch URLs point at LIVE_WEATHER_BASE; each wind file's cache slot is
+    derived from HOUR_OF_DAY, never HOUR; the pack may use the network."""
+    if not LIVE_WEATHER_BASE.startswith("https://"):
+        raise PatchCountError("post:feeds:https", 1, 0)
+    left = {}
+    base_hits = {}
+    storm_hits = 0
+    for path in _smali_files(work):
+        text = read_text(path)
+        rel = os.path.relpath(path, work)
+        n = text.count('"%s"' % GSTATIC_WIND_BASE) + text.count('"%s"' % GSTATIC_STORMS_URL)
+        if n:
+            left[rel] = n
+        base = len(re.findall(r'^[ \t]*const-string [vp]\d+, "%s"$' % re.escape(LIVE_WEATHER_BASE), text, re.M))
+        if base:
+            base_hits[rel] = base
+        storm_hits += len(re.findall(r'^[ \t]*const-string [vp]\d+, "%s"$' % re.escape(LIVE_STORMS_URL), text, re.M))
+    if left:
+        raise PatchCountError("post:feeds:gstatic", 0, sum(left.values()), left)
+    if sum(base_hits.values()) != wind:
+        raise PatchCountError("post:feeds:wind", wind, sum(base_hits.values()), base_hits)
+    if storm_hits != storms:
+        raise PatchCountError("post:feeds:storms", storms, storm_hits)
+    hour_bad = {}
+    for rel in base_hits:
+        text = read_text(os.path.join(work, rel))
+        old = len(re.findall(WIND_HOUR_PATTERN, text, re.M))
+        new = len(re.findall(WIND_HOUR_PATTERN.replace("0xa\\n", "0xb\\b[^\\n]*\\n", 1), text, re.M))
+        if old or new != 1:
+            hour_bad[rel] = old
+    if hour_bad:
+        raise PatchCountError("post:feeds:hour", 0, sum(hour_bad.values()), hour_bad)
+    if (wind or storms) and not _has_internet_permission(work):
+        raise PatchCountError("post:feeds:internet", 1, 0)
+    return {}
+
+
+def feeds_check(wind: int, storms: int) -> Callable:
+    return lambda work: assert_live_feeds(work, wind, storms)
+
+
+# ---- §A5.18 P4 Compass place search: Open-Meteo Geocoding instead of Google Places ----
+
+PLACES_PKG = "Lcom/google/android/libraries/places/compat/"
+PICKER = "Lcom/breel/wallpapers19/location/PlacePickerActivity;"
+PICKER_ADAPTER = "Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter;"
+PICKER_ROW = "Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder;"
+PICKER_ROW_CLICK = (
+    "Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1;"
+)
+PICKER_WATCHER = "Lcom/breel/wallpapers19/location/PlacePickerActivity$1;"
+WALLMAN_PLACE = "Lcom/breel/wallpapers19/location/WallmanPlace;"
+WALLMAN_PLACE_SEARCH = "Lcom/breel/wallpapers19/location/WallmanPlaceSearch;"
+PLACE_SEARCH_QUERY = (
+    WALLMAN_PLACE_SEARCH + "->query(" + PICKER + "Ljava/lang/String;)V"
+)
+PLACE_SEARCH_ENDPOINT = "https://geocoding-api.open-meteo.com/v1/search"
+PICKER_DIR = "smali_classes3/com/breel/wallpapers19/location/"
+# Copied from scripts/port-apks/smali/ into the pack's last smali dir (§A5.18). Same
+# package as the picker, so the helper can call its package-private adapter.
+PLACE_SEARCH_SMALI = tuple(
+    "com/breel/wallpapers19/location/" + name
+    for name in (
+        "WallmanPlace.smali",
+        "WallmanPlaceSearch.smali",
+        "WallmanPlaceSearch$Deliver.smali",
+        "WallmanPlaceSearch$Fetch.smali",
+        "WallmanPlaceSearch$Pending.smali",
+    )
+)
+# The Places Task listeners the replaced methods created. Nothing references them after
+# the patch, so they are deleted rather than left as dead Places-coupled code.
+PLACES_DEAD_LISTENERS = (
+    PICKER_DIR + "PlacePickerActivity$1$1.smali",
+    PICKER_DIR + "PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1$1.smali",
+)
+
+_PLACES_INIT_PATTERN = (
+    r"^[ \t]*invoke-static \{p0\}, " + re.escape(
+        PLACES_PKG + "Places;->getGeoDataClient(Landroid/app/Activity;)" + PLACES_PKG
+        + "GeoDataClient;") + r"\n"
+    + _GAP + r"[ \t]*move-result-object (v\d+)\n"
+    + _GAP + r"[ \t]*iput-object \1, p0, " + re.escape(
+        PICKER + "->mGeoDataClient:" + PLACES_PKG + "GeoDataClient;") + r"\n"
+)
+
+_QUERY_BODY = f"""\
+.method public afterTextChanged(Landroid/text/Editable;)V
+    .locals 3
+    .param p1, "s"    # Landroid/text/Editable;
+
+    # wallman (PORTING_SPEC.md §A5.18): Open-Meteo geocoding instead of Places autocomplete.
+    iget-object v0, p0, {PICKER_WATCHER}->val$searchClear:Landroid/view/ViewGroup;
+
+    iget-object v1, p0, {PICKER_WATCHER}->val$searchEdit:Landroidx/appcompat/widget/AppCompatEditText;
+
+    invoke-virtual {{v1}}, Landroidx/appcompat/widget/AppCompatEditText;->length()I
+
+    move-result v1
+
+    const/4 v2, 0x4
+
+    if-lez v1, :cond_0
+
+    const/4 v2, 0x0
+
+    :cond_0
+    invoke-virtual {{v0, v2}}, Landroid/view/ViewGroup;->setVisibility(I)V
+
+    iget-object v0, p0, {PICKER_WATCHER}->this$0:{PICKER}
+
+    invoke-virtual {{p1}}, Ljava/lang/Object;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {{v0, v1}}, {PLACE_SEARCH_QUERY}
+
+    return-void
+.end method"""
+
+_ROW_BODY = f"""\
+.method public setPlace({WALLMAN_PLACE})V
+    .locals 2
+    .param p1, "place"    # {WALLMAN_PLACE}
+
+    iput-object p1, p0, {PICKER_ROW}->mItem:{WALLMAN_PLACE}
+
+    iget-object v0, p0, {PICKER_ROW}->mPrimaryText:Landroid/widget/TextView;
+
+    iget-object v1, p1, {WALLMAN_PLACE}->name:Ljava/lang/String;
+
+    invoke-virtual {{v0, v1}}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    iget-object v0, p0, {PICKER_ROW}->mSecondaryText:Landroid/widget/TextView;
+
+    iget-object v1, p1, {WALLMAN_PLACE}->subtitle:Ljava/lang/String;
+
+    invoke-virtual {{v0, v1}}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+
+    return-void
+.end method"""
+
+# Places did a second round trip here (getPlaceById); the geocoding result already has
+# the coordinates, so the row hands its place straight to the original result path.
+_CLICK_BODY = f"""\
+.method public onClick(Landroid/view/View;)V
+    .locals 2
+    .param p1, "view"    # Landroid/view/View;
+
+    iget-object v0, p0, {PICKER_ROW_CLICK}->this$2:{PICKER_ROW}
+
+    iget-object v1, v0, {PICKER_ROW}->mItem:{WALLMAN_PLACE}
+
+    if-eqz v1, :cond_0
+
+    iget-object v0, v0, {PICKER_ROW}->this$1:{PICKER_ADAPTER}
+
+    invoke-static {{v0, v1}}, {PICKER_ADAPTER}->access$300({PICKER_ADAPTER}{WALLMAN_PLACE})V
+
+    iget-object v0, v0, {PICKER_ADAPTER}->this$0:{PICKER}
+
+    invoke-virtual {{v0}}, {PICKER}->finish()V
+
+    :cond_0
+    return-void
+.end method"""
+
+_ACCESS_BODY = f"""\
+.method static synthetic access$300({PICKER_ADAPTER}{WALLMAN_PLACE})V
+    .locals 0
+
+    invoke-direct {{p0, p1}}, {PICKER_ADAPTER}->sendLocationPickerResult({WALLMAN_PLACE})V
+
+    return-void
+.end method"""
+
+# Same intent, same extras, same types and same order as the Places version: the
+# settings broadcast that CompassSettingsProvider.setLocationFromIntent and
+# CompassEngine read (`extra_name`, `extra_latitude`, `extra_longitude`) and the
+# `extra_compass_location_picker_result` flag (false unless a place is present).
+_RESULT_BODY = f"""\
+.method private sendLocationPickerResult({WALLMAN_PLACE})V
+    .locals 6
+    .param p1, "place"    # {WALLMAN_PLACE}
+
+    iget-object v0, p0, {PICKER_ADAPTER}->mContext:Landroid/content/Context;
+
+    iget-object v1, p0, {PICKER_ADAPTER}->this$0:{PICKER}
+
+    invoke-static {{v1}}, {PICKER}->access$400({PICKER})Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {{v1}}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    const-string v1, "com.breel.wallpapers19.action.LOCATION_PICKED"
+
+    goto :goto_0
+
+    :cond_0
+    iget-object v1, p0, {PICKER_ADAPTER}->this$0:{PICKER}
+
+    invoke-static {{v1}}, {PICKER}->access$400({PICKER})Ljava/lang/String;
+
+    move-result-object v1
+
+    :goto_0
+    invoke-static {{v0, v1}}, Lcom/breel/wallpapers19/settings/broadcast/SettingsBroadcastReceiver;->createIntent(Landroid/content/Context;Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v0
+
+    const-string v1, "extra_compass_location_picker_result"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {{v0, v1, v2}}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+
+    if-eqz p1, :cond_1
+
+    iget-wide v2, p1, {WALLMAN_PLACE}->latitude:D
+
+    const-string v4, "extra_latitude"
+
+    invoke-virtual {{v0, v4, v2, v3}}, Landroid/content/Intent;->putExtra(Ljava/lang/String;D)Landroid/content/Intent;
+
+    iget-wide v2, p1, {WALLMAN_PLACE}->longitude:D
+
+    const-string v4, "extra_longitude"
+
+    invoke-virtual {{v0, v4, v2, v3}}, Landroid/content/Intent;->putExtra(Ljava/lang/String;D)Landroid/content/Intent;
+
+    iget-object v2, p1, {WALLMAN_PLACE}->name:Ljava/lang/String;
+
+    const-string v3, "extra_name"
+
+    invoke-virtual {{v0, v3, v2}}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/CharSequence;)Landroid/content/Intent;
+
+    const/4 v2, 0x1
+
+    invoke-virtual {{v0, v1, v2}}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+
+    :cond_1
+    iget-object v1, p0, {PICKER_ADAPTER}->mContext:Landroid/content/Context;
+
+    const/16 v2, 0x3e8
+
+    invoke-static {{v1, v0, v2}}, Lcom/breel/wallpapers19/settings/broadcast/SettingsBroadcastReceiver;->createPendingIntent(Landroid/content/Context;Landroid/content/Intent;I)Landroid/app/PendingIntent;
+
+    move-result-object v1
+
+    :try_start_0
+    invoke-virtual {{v1}}, Landroid/app/PendingIntent;->send()V
+    :try_end_0
+    .catch Landroid/app/PendingIntent$CanceledException; {{:try_start_0 .. :try_end_0}} :catch_0
+
+    goto :goto_1
+
+    :catch_0
+    move-exception v2
+
+    :goto_1
+    return-void
+.end method"""
+
+
+def place_search_patches() -> list:
+    """P4 picker: Places autocomplete + details -> WallmanPlaceSearch (§A5.18)."""
+    adapter = PICKER_DIR + "PlacePickerActivity$PlaceAdapter.smali"
+    row = PICKER_DIR + "PlacePickerActivity$PlaceAdapter$PlaceViewHolder.smali"
+    prediction = PLACES_PKG + "AutocompletePrediction;"
+    buffer = PLACES_PKG + "PlaceBufferResponse;"
+    return [
+        RegexPatch(
+            "places_init", PICKER_DIR + "PlacePickerActivity.smali", _PLACES_INIT_PATTERN,
+            "    # wallman (PORTING_SPEC.md §A5.18): the Places SDK is never initialised;"
+            " mGeoDataClient stays null.\n",
+            flags=re.M,
+        ),
+        MethodReplace(
+            "places_query", PICKER_DIR + "PlacePickerActivity$1.smali",
+            "public afterTextChanged(Landroid/text/Editable;)V", _QUERY_BODY,
+        ),
+        ExactLine(
+            "places_item", row, f".field mItem:{prediction}", f".field mItem:{WALLMAN_PLACE}",
+        ),
+        MethodReplace("places_row", row, f"public setPlace({prediction})V", _ROW_BODY),
+        ExactLine(
+            "places_bind", adapter, f"check-cast v2, {prediction}",
+            f"check-cast v2, {WALLMAN_PLACE}",
+        ),
+        ExactLine(
+            "places_bind", adapter,
+            f"invoke-virtual {{v1, v2}}, {PICKER_ROW}->setPlace({prediction})V",
+            f"invoke-virtual {{v1, v2}}, {PICKER_ROW}->setPlace({WALLMAN_PLACE})V",
+        ),
+        MethodReplace(
+            "places_click", PICKER_DIR + "PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1.smali",
+            "public onClick(Landroid/view/View;)V", _CLICK_BODY,
+        ),
+        MethodReplace(
+            "places_access", adapter,
+            f"static synthetic access$300({PICKER_ADAPTER}{buffer})V", _ACCESS_BODY,
+        ),
+        MethodReplace(
+            "places_result", adapter, f"private sendLocationPickerResult({buffer})V",
+            _RESULT_BODY,
+        ),
+    ]
+
+
+_SDK_OWNERS = r"L(?:com/google/android/libraries/places|com/google/android/gms/tasks)/[^;\s]*;"
+_SDK_MEMBER_RE = re.compile(_SDK_OWNERS + "->")
+_SDK_TYPE_OP_RE = re.compile(
+    r"^[ \t]*(?:check-cast|new-instance|instance-of|const-class|new-array) [vp]\d+, (?:\[)*"
+    + _SDK_OWNERS, re.M,
+)
+PICKER_PATH_GLOBS = (
+    "smali*/com/breel/wallpapers19/location/PlacePicker*.smali",
+    "smali*/com/breel/wallpapers19/compass/wallpaper/settings/CompassSettingsProvider.smali",
+)
+_RESULT_EXTRAS = (
+    "extra_compass_location_picker_result", "extra_latitude", "extra_longitude", "extra_name",
+)
+
+
+def assert_places_offline(work: str) -> dict:
+    """Nothing on the P4 picker path touches the Places SDK or a Places Task; the
+    search field calls WallmanPlaceSearch.query exactly once; the helper uses HTTPS,
+    timeouts and no logging; selection still sends the four original extras."""
+    files = []
+    for pattern in PICKER_PATH_GLOBS:
+        files.extend(iter_files(work, pattern))
+    if len(files) < 2:
+        raise PatchCountError("post:places:files", 2, len(files))
+    sdk = {}
+    for path in files:
+        text = read_text(path)
+        n = len(_SDK_MEMBER_RE.findall(text)) + len(_SDK_TYPE_OP_RE.findall(text))
+        if n:
+            sdk[os.path.relpath(path, work)] = n
+    if sdk:
+        raise PatchCountError("post:places:sdk", 0, sum(sdk.values()), sdk)
+
+    dead_names = [os.path.basename(p)[: -len(".smali")] for p in PLACES_DEAD_LISTENERS]
+    query_sites = {}
+    stray = {}
+    for path in _smali_files(work):
+        text = read_text(path)
+        rel = os.path.relpath(path, work)
+        if os.path.basename(path).startswith("WallmanPlace"):
+            continue
+        n = text.count(PLACE_SEARCH_QUERY)
+        if n:
+            query_sites[rel] = n
+        bad = text.count(PICKER + "->access$000(") + sum(
+            text.count("location/%s;" % name) for name in dead_names
+        )
+        if bad:
+            stray[rel] = bad
+    if stray:
+        raise PatchCountError("post:places:dead_refs", 0, sum(stray.values()), stray)
+    if list(query_sites.values()) != [1] or not next(iter(query_sites)).endswith(
+        "PlacePickerActivity$1.smali"
+    ):
+        raise PatchCountError("post:places:query", 1, sum(query_sites.values()), query_sites)
+    for rel in PLACES_DEAD_LISTENERS:
+        if os.path.exists(os.path.join(work, rel)):
+            raise PatchCountError("post:places:dead_listener", 0, 1, {rel: 1})
+
+    helpers = iter_files(work, "smali*/com/breel/wallpapers19/location/WallmanPlace*.smali")
+    if len(helpers) != len(PLACE_SEARCH_SMALI):
+        raise PatchCountError("post:places:helper", len(PLACE_SEARCH_SMALI), len(helpers))
+    helper_text = {os.path.basename(p): read_text(p) for p in helpers}
+    search = helper_text.get("WallmanPlaceSearch.smali", "")
+    problems = []
+    if len(re.findall(r'^[ \t]*const-string [vp]\d+, "%s\?name="$' % re.escape(PLACE_SEARCH_ENDPOINT), search, re.M)) != 1:
+        problems.append("endpoint")
+    for call in ("setConnectTimeout(I)V", "setReadTimeout(I)V"):
+        if search.count("Ljava/net/HttpURLConnection;->" + call) != 1:
+            problems.append(call)
+    if "Landroid/os/Handler;->post(" not in "".join(helper_text.values()):
+        problems.append("main-thread delivery")
+    if any("Landroid/util/Log;" in t or "printStackTrace" in t for t in helper_text.values()):
+        problems.append("logging")
+    if problems:
+        raise PatchCountError("post:places:helper:" + ",".join(problems), 0, len(problems))
+
+    adapter = read_text(os.path.join(work, PICKER_DIR + "PlacePickerActivity$PlaceAdapter.smali"))
+    lines = adapter.split("\n")
+    starts, span = _method_span(lines, "private sendLocationPickerResult(%s)V" % WALLMAN_PLACE)
+    if span is None:
+        raise PatchCountError("post:places:result", 1, len(starts))
+    body = "\n".join(lines[span[0] : span[1]])
+    missing = [x for x in _RESULT_EXTRAS if '"%s"' % x not in body]
+    if missing:
+        raise PatchCountError("post:places:result:" + ",".join(missing), 0, len(missing))
+    if not _has_internet_permission(work):
+        raise PatchCountError("post:places:internet", 1, 0)
+    return {}
+
+
+def places_check() -> Callable:
+    return assert_places_offline
 
 
 # --------------------------------------------------------------------------------------
@@ -2085,6 +2600,9 @@ def process_pack(cfg: PackConfig, opts: Options, tools: dict, ks_env) -> dict:
         if cfg.inject_helper:
             inject_helper(work)
             log("injected WallmanCompat")
+        if cfg.extra_smali:
+            _merge(metrics, inject_extra_smali(work, cfg.extra_smali))
+            log(f"injected extra classes: {len(cfg.extra_smali)}")
         min_sdk, new_name = set_sdk_and_version(work, cfg.min_sdk, cfg.version_code)
         result["minSdk"] = min_sdk
         result["versionName"] = new_name

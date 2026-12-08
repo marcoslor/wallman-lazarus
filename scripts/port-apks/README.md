@@ -90,6 +90,10 @@ port_group1.py         P, P1, P2, P3
 port_group2.py         P4, P4a, P5, P6, P6_EXT, PFOLD
 port_all.py            CLI entry: group1 + group2
 smali/WallmanCompat.smali
+smali/com/breel/wallpapers19/location/WallmanPlace*.smali
+                       P4 place search (§A5.18), generated from java/ by
+                       java/build_smali.sh; never edit by hand
+java/                  Java source of the P4 place-search helper + build_smali.sh
 templates/surfaceRedrawNeeded.smali.tmpl
 tests/test_common.py   patch primitives, invariants, re-encode checks,
                        staging/--no-sign isolation, per-pack wiring
@@ -98,9 +102,57 @@ tests/test_common.py   patch primitives, invariants, re-encode checks,
 ## Notes
 
 - `P1` uses `s25-backup/com.breel.geswallpapers.apk` (D1), never `orig/P1.apk`.
-- `WallmanCompat` is injected into every pack except `PFOLD`.
+- `WallmanCompat` is injected into every pack except `PFOLD`. `PackConfig.extra_smali`
+  copies further classes from `smali/<rel>` into the last smali dir; a class the pack
+  already defines fails the pack (`extra_smali:collision`).
 - `META-INF/` is stripped after `apktool b` (it normally emits none) and before
   `zipalign`, because v2/v3 signatures cover the alignment padding.
+- **Live wind and storm feeds (PORTING_SPEC.md §A5.17).** The frozen
+  `www.gstatic.com/pixel/livewallpaper/{windy/,myworld/storm_locations}` fetches now
+  read `https://raw.githubusercontent.com/marcoslor/WallManAssets/live-weather/`
+  (`<base>gfs_wind_500.jpg`, `<base>gfs_wind_1000.jpg`, `<base>storm_locations`), the
+  NOAA-GFS branch in the same formats. The storm task casts its connection to
+  `HttpsURLConnection`, so the base must stay `https://`.
+
+  | Pack | wind_url | wind_hour | storms_url | feed_consts | check |
+  |---|---|---|---|---|---|
+  | P (R8: `ccx`, `ccv$b`) | 1 | 1 | 1 | 0 | `feeds_check(1, 1)` |
+  | P2 | 1 | 1 | 1 | 2 | `feeds_check(1, 1)` |
+  | P3, P5 | — | — | 1 | 1 | `feeds_check(0, 1)` |
+
+  - `wind_url`: the `const-string` base that `requestGribUpdate` joins with
+    `gfs_wind_500`/`gfs_wind_1000` and `.jpg`.
+  - `wind_hour`: the 6-hour cache slot read `Calendar.get(0xa)` (`HOUR`, 12-hour
+    clock), so 00–05 h and 12–17 h shared a key and the afternoon refresh was
+    skipped. It now reads `0xb` (`HOUR_OF_DAY`).
+  - `storms_url`: the URL `doInBackground` downloads.
+  - `feed_consts`: the javac-inlined `PROXY_SERVER_URL`/`STORMS_URL` field
+    initialisers. Nothing reads them; rewritten so no frozen feed URL is left.
+  - `.../temp/storm_locations.compressed` is left alone: it is only compared with
+    `equals()` to decide whether to inflate the body, never fetched.
+  - `assert_live_feeds` fails the pack if any gstatic wind/storm URL remains, if a
+    wind file still keys the cache on `HOUR`, if the fetch-site counts differ, or if
+    the manifest lacks `INTERNET`. The other 6 packs fetch none of these feeds.
+- **P4 Compass place search (PORTING_SPEC.md §A5.18).** Google Places cannot
+  authorise the re-signed package, so the picker searches Open-Meteo Geocoding
+  (`https://geocoding-api.open-meteo.com/v1/search?name=…&count=10&language=<device>&format=json`,
+  no key) through `WallmanPlaceSearch`, injected with `PackConfig.extra_smali`
+  (metric `extra_smali` 5) into P4's package, so it can reach the package-private
+  adapter. Patches (`places_*`, each count 1 except `places_bind` 2):
+  `places_init` drops `Places.getGeoDataClient`; `places_query` sends the text
+  field to `WallmanPlaceSearch.query`; `places_item`/`places_row`/`places_bind`
+  make each row a `WallmanPlace` (title `name`, subtitle `admin1, country`);
+  `places_click`/`places_access`/`places_result` hand the tapped place to the
+  original result path, which sends the same settings broadcast with the same
+  extras as before (`extra_compass_location_picker_result`, `extra_latitude`,
+  `extra_longitude`, `extra_name`). The two Places `OnSuccessListener` classes are
+  deleted. The helper debounces 350 ms, needs 2+ characters, uses one background
+  thread with 8 s connect/read timeouts and a 256 KB body cap, posts results on the
+  main thread, drops stale responses, returns an empty list on any error, and never
+  logs. `assert_places_offline` checks all of that on the patched tree.
+  To change the helper, edit `java/…/WallmanPlaceSearch.java`, run
+  `scripts/port-apks/java/build_smali.sh` (JDK 17, build-tools `d8`, android-36
+  `android.jar`, apktool; output is deterministic) and commit both.
 - **Optimizations (PORTING_SPEC.md §A5.12–§A5.16).** Each is an exact count in
   the pack's `expect`. A metric a pack produces but does not declare fails the pack.
 

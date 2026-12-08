@@ -1059,6 +1059,490 @@ class OptimizationEdgeTest(WorkdirTest):
 
 
 # --------------------------------------------------------------------------------------
+# §A5.17 wind and storm feeds from the WallMan live-weather branch
+# --------------------------------------------------------------------------------------
+
+WIND_P2 = """.class public Lcom/breel/wallpapers/weather/WindVectorField;
+.super Ljava/lang/Object;
+
+.field private static final PROXY_SERVER_URL:Ljava/lang/String; = "https://www.gstatic.com/pixel/livewallpaper/windy/"
+
+.method public static requestGribUpdate(Lx;Ljava/lang/String;Landroid/content/Context;)V
+    .locals 21
+
+    .line 87
+    const/16 v0, 0xa
+
+    invoke-virtual {v14, v0}, Landroid/icu/util/Calendar;->get(I)I
+
+    move-result v0
+
+    .line 88
+    .local v0, "hour":I
+    rem-int/lit8 v1, v0, 0x6
+
+    const-string v1, "wind_field_"
+
+    const-string v1, "https://www.gstatic.com/pixel/livewallpaper/windy/"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    return-void
+.end method
+"""
+
+# R8 form (P, smali/ccx.smali): `.line` between the const and the call, no named fields.
+WIND_P = """.class public final Lccx;
+.super Ljava/lang/Object;
+
+.method public static a(Lccx$a;Ljava/lang/String;Landroid/content/Context;)V
+    .locals 12
+
+    const/16 v1, 0xa
+
+    .line 87
+    invoke-virtual {v0, v1}, Landroid/icu/util/Calendar;->get(I)I
+
+    move-result v1
+
+    .line 88
+    rem-int/lit8 v2, v1, 0x6
+
+    const-string v1, "wind_field_"
+
+    const-string v2, "https://www.gstatic.com/pixel/livewallpaper/windy/"
+
+    return-void
+.end method
+"""
+
+STORMS_TASK = """.class Lcom/breel/wallpapers/weather/StormsProvider$StormsUpdatingTask;
+.super Landroid/os/AsyncTask;
+
+.method private downloadFile(Ljava/lang/String;Ljava/lang/String;)Ljava/io/File;
+    .locals 12
+    const-string v8, "https://www.gstatic.com/pixel/livewallpaper/temp/storm_locations.compressed"
+
+    invoke-virtual {p1, v8}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    return-object v2
+.end method
+
+.method protected varargs doInBackground([Ljava/lang/Void;)Ljava/lang/Integer;
+    .locals 4
+    const-string v0, "https://www.gstatic.com/pixel/livewallpaper/myworld/storm_locations"
+
+    const-string v1, "storms_tmp.pb"
+    return-object v1
+.end method
+"""
+
+STORMS_PROVIDER = """.class public Lcom/breel/wallpapers/weather/StormsProvider;
+.super Ljava/lang/Object;
+
+.field private static final STORMS_URL:Ljava/lang/String; = "https://www.gstatic.com/pixel/livewallpaper/myworld/storm_locations"
+
+.field private static final STORMS_URL_COMPRESSED:Ljava/lang/String; = "https://www.gstatic.com/pixel/livewallpaper/temp/storm_locations.compressed"
+"""
+
+INTERNET_MANIFEST = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="t">\n'
+    '    <uses-permission android:name="android.permission.INTERNET"/>\n'
+    '    <application android:label="x">\n    </application>\n'
+    "</manifest>\n"
+)
+
+
+class LiveFeedsTest(WorkdirTest):
+    WIND = "smali_classes2/com/breel/wallpapers/weather/WindVectorField.smali"
+    TASK = "smali_classes2/com/breel/wallpapers/weather/StormsProvider$StormsUpdatingTask.smali"
+    PROVIDER = "smali_classes2/com/breel/wallpapers/weather/StormsProvider.smali"
+
+    def setUp(self):
+        super().setUp()
+        self.write("AndroidManifest.xml", INTERNET_MANIFEST)
+
+    def p2(self):
+        self.write(self.WIND, WIND_P2)
+        self.write(self.TASK, STORMS_TASK)
+        self.write(self.PROVIDER, STORMS_PROVIDER)
+        return common.apply_smali(self.work, [
+            common.wind_url_patch(1), common.wind_hour_patch(1),
+            common.storms_url_patch(1), common.feed_consts_patch(2),
+        ])
+
+    def test_base_is_the_https_live_weather_branch(self):
+        self.assertEqual(
+            common.LIVE_WEATHER_BASE,
+            "https://raw.githubusercontent.com/marcoslor/WallManAssets/live-weather/",
+        )
+        self.assertEqual(common.LIVE_STORMS_URL, common.LIVE_WEATHER_BASE + "storm_locations")
+
+    def test_p2_form_rewrites_wind_base_hour_storms_and_constants(self):
+        counts = self.p2()
+        self.assertEqual(
+            counts, {"wind_url": 1, "wind_hour": 1, "storms_url": 1, "feed_consts": 2}
+        )
+        wind = self.read(self.WIND)
+        self.assertIn('    const-string v1, "%s"\n' % common.LIVE_WEATHER_BASE, wind)
+        self.assertIn("    const/16 v0, 0xb    # Calendar.HOUR_OF_DAY (was HOUR)\n", wind)
+        self.assertNotIn("0xa\n", wind)
+        self.assertIn('PROXY_SERVER_URL:Ljava/lang/String; = "%s"' % common.LIVE_WEATHER_BASE, wind)
+        task = self.read(self.TASK)
+        self.assertIn('const-string v0, "%s"' % common.LIVE_STORMS_URL, task)
+        # The compressed URL is only an equals() check: left exactly as it was.
+        self.assertIn('"%s"' % common.GSTATIC_STORMS_COMPRESSED, task)
+        provider = self.read(self.PROVIDER)
+        self.assertIn('STORMS_URL:Ljava/lang/String; = "%s"' % common.LIVE_STORMS_URL, provider)
+        self.assertIn('STORMS_URL_COMPRESSED:Ljava/lang/String; = "%s"'
+                      % common.GSTATIC_STORMS_COMPRESSED, provider)
+        self.assertEqual(common.assert_live_feeds(self.work, 1, 1), {})
+
+    def test_r8_form_with_parameter_register(self):
+        self.write("smali/ccx.smali", WIND_P)
+        self.write("smali/ccv$b.smali", STORMS_TASK.replace("const-string v0, \"https://www.gstatic.com/pixel/livewallpaper/myworld",
+                                                            "const-string p1, \"https://www.gstatic.com/pixel/livewallpaper/myworld"))
+        counts = common.apply_smali(self.work, [
+            common.wind_url_patch(1), common.wind_hour_patch(1),
+            common.storms_url_patch(1), common.feed_consts_patch(0),
+        ])
+        self.assertEqual(counts["feed_consts"], 0)
+        self.assertIn("const/16 v1, 0xb", self.read("smali/ccx.smali"))
+        self.assertIn('const-string p1, "%s"' % common.LIVE_STORMS_URL, self.read("smali/ccv$b.smali"))
+        common.assert_live_feeds(self.work, 1, 1)
+
+    def test_count_mismatch_raises(self):
+        self.write(self.TASK, STORMS_TASK)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.apply_smali(self.work, [common.storms_url_patch(2)])
+        self.assertEqual(ctx.exception.patch_id, "storms_url")
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.apply_smali(self.work, [common.wind_url_patch(1)])
+        self.assertEqual((ctx.exception.patch_id, ctx.exception.actual), ("wind_url", 0))
+
+    def test_hour_patch_needs_the_cache_slot_shape(self):
+        # 0xa feeding something other than the `% 6` slot is not the cache key.
+        self.write(self.WIND, WIND_P2.replace("rem-int/lit8 v1, v0, 0x6", "rem-int/lit8 v1, v0, 0x4"))
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.apply_smali(self.work, [common.wind_hour_patch(1)])
+        self.assertEqual((ctx.exception.patch_id, ctx.exception.actual), ("wind_hour", 0))
+
+    def test_invariant_flags_leftover_gstatic_url(self):
+        self.p2()
+        self.write("smali/x/Y.smali", '    const-string v0, "%s"\n' % common.GSTATIC_STORMS_URL)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_live_feeds(self.work, 1, 1)
+        self.assertEqual(ctx.exception.patch_id, "post:feeds:gstatic")
+
+    def test_invariant_flags_hour_left_on_12_hour_clock(self):
+        self.p2()
+        text = self.read(self.WIND).replace("0xb    # Calendar.HOUR_OF_DAY (was HOUR)", "0xa")
+        self.write(self.WIND, text)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_live_feeds(self.work, 1, 1)
+        self.assertEqual(ctx.exception.patch_id, "post:feeds:hour")
+
+    def test_invariant_counts_fetch_sites(self):
+        self.p2()
+        for wind, storms, failing in ((0, 1, "post:feeds:wind"), (1, 2, "post:feeds:storms")):
+            with self.assertRaises(common.PatchCountError) as ctx:
+                common.assert_live_feeds(self.work, wind, storms)
+            self.assertEqual(ctx.exception.patch_id, failing)
+
+    def test_invariant_needs_internet(self):
+        self.p2()
+        self.write("AndroidManifest.xml", MINI_MANIFEST)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_live_feeds(self.work, 1, 1)
+        self.assertEqual(ctx.exception.patch_id, "post:feeds:internet")
+
+
+# --------------------------------------------------------------------------------------
+# §A5.18 P4 place search: Open-Meteo Geocoding instead of Google Places
+# --------------------------------------------------------------------------------------
+
+_PL = "Lcom/google/android/libraries/places/compat/"
+PICKER_FIXTURE = {
+    "PlacePickerActivity.smali": f""".class public Lcom/breel/wallpapers19/location/PlacePickerActivity;
+.super Landroidx/appcompat/app/AppCompatActivity;
+
+.field private mGeoDataClient:{_PL}GeoDataClient;
+
+.method static synthetic access$000(Lcom/breel/wallpapers19/location/PlacePickerActivity;){_PL}GeoDataClient;
+    .locals 1
+    iget-object v0, p0, Lcom/breel/wallpapers19/location/PlacePickerActivity;->mGeoDataClient:{_PL}GeoDataClient;
+    return-object v0
+.end method
+
+.method protected onCreate(Landroid/os/Bundle;)V
+    .locals 2
+
+    .line 62
+    invoke-static {{p0}}, {_PL}Places;->getGeoDataClient(Landroid/app/Activity;){_PL}GeoDataClient;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lcom/breel/wallpapers19/location/PlacePickerActivity;->mGeoDataClient:{_PL}GeoDataClient;
+
+    .line 63
+    return-void
+.end method
+""",
+    "PlacePickerActivity$1.smali": f""".class Lcom/breel/wallpapers19/location/PlacePickerActivity$1;
+.super Ljava/lang/Object;
+
+.method public afterTextChanged(Landroid/text/Editable;)V
+    .locals 5
+    invoke-static {{v1}}, Lcom/breel/wallpapers19/location/PlacePickerActivity;->access$000(Lcom/breel/wallpapers19/location/PlacePickerActivity;){_PL}GeoDataClient;
+    invoke-virtual {{v1, v2, v3, v4}}, {_PL}GeoDataClient;->getAutocompletePredictions(Ljava/lang/String;Lcom/google/android/gms/maps/model/LatLngBounds;{_PL}AutocompleteFilter;)Lcom/google/android/gms/tasks/Task;
+    new-instance v3, Lcom/breel/wallpapers19/location/PlacePickerActivity$1$1;
+    return-void
+.end method
+""",
+    "PlacePickerActivity$1$1.smali": ".class Lcom/breel/wallpapers19/location/PlacePickerActivity$1$1;\n",
+    "PlacePickerActivity$2.smali": ".class Lcom/breel/wallpapers19/location/PlacePickerActivity$2;\n",
+    "PlacePickerActivity$PlaceAdapter.smali": f""".class Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter;
+.super Landroidx/recyclerview/widget/RecyclerView$Adapter;
+
+.method static synthetic access$300(Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter;{_PL}PlaceBufferResponse;)V
+    .locals 0
+    invoke-direct {{p0, p1}}, Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter;->sendLocationPickerResult({_PL}PlaceBufferResponse;)V
+    return-void
+.end method
+
+.method private sendLocationPickerResult({_PL}PlaceBufferResponse;)V
+    .locals 6
+    invoke-virtual {{p1}}, {_PL}PlaceBufferResponse;->getCount()I
+    return-void
+.end method
+
+.method public onBindViewHolder(Landroidx/recyclerview/widget/RecyclerView$ViewHolder;I)V
+    .locals 4
+    check-cast v2, {_PL}AutocompletePrediction;
+
+    invoke-virtual {{v1, v2}}, Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder;->setPlace({_PL}AutocompletePrediction;)V
+    return-void
+.end method
+""",
+    "PlacePickerActivity$PlaceAdapter$PlaceViewHolder.smali": f""".class public Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder;
+.super Landroidx/recyclerview/widget/RecyclerView$ViewHolder;
+
+.field mItem:{_PL}AutocompletePrediction;
+
+.method public setPlace({_PL}AutocompletePrediction;)V
+    .locals 3
+    invoke-interface {{p1, v1}}, {_PL}AutocompletePrediction;->getPrimaryText(Landroid/text/style/CharacterStyle;)Ljava/lang/CharSequence;
+    return-void
+.end method
+""",
+    "PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1.smali": f""".class Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1;
+.super Ljava/lang/Object;
+
+.method public onClick(Landroid/view/View;)V
+    .locals 4
+    invoke-virtual {{v0, v1}}, {_PL}GeoDataClient;->getPlaceById([Ljava/lang/String;)Lcom/google/android/gms/tasks/Task;
+    new-instance v2, Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1$1;
+    return-void
+.end method
+""",
+    "PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1$1.smali":
+        ".class Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter$PlaceViewHolder$1$1;\n",
+    "PlacePickerNoAnimActivity.smali": ".class public Lcom/breel/wallpapers19/location/PlacePickerNoAnimActivity;\n",
+}
+
+
+class PlaceSearchTest(WorkdirTest):
+    def setUp(self):
+        super().setUp()
+        for name, text in PICKER_FIXTURE.items():
+            self.write(common.PICKER_DIR + name, text)
+        self.write(
+            "smali_classes3/com/breel/wallpapers19/compass/wallpaper/settings/"
+            "CompassSettingsProvider.smali",
+            ".class public Lcom/breel/wallpapers19/compass/wallpaper/settings/CompassSettingsProvider;\n",
+        )
+        os.makedirs(os.path.join(self.work, "smali_classes4"))
+        self.write("AndroidManifest.xml", INTERNET_MANIFEST)
+
+    def port(self):
+        common.delete_paths(self.work, common.PLACES_DEAD_LISTENERS)
+        counts = common.apply_smali(self.work, common.place_search_patches())
+        common._merge(counts, common.inject_extra_smali(self.work, common.PLACE_SEARCH_SMALI))
+        return counts
+
+    def test_patches_have_exact_counts_and_the_invariant_passes(self):
+        self.assertEqual(self.port(), {
+            "places_init": 1, "places_query": 1, "places_item": 1, "places_row": 1,
+            "places_bind": 2, "places_click": 1, "places_access": 1, "places_result": 1,
+            "extra_smali": 5,
+        })
+        self.assertEqual(common.assert_places_offline(self.work), {})
+        for rel in common.PLACE_SEARCH_SMALI:
+            self.assertTrue(os.path.isfile(os.path.join(self.work, "smali_classes4", rel)), rel)
+
+    def test_sdk_is_never_initialised(self):
+        self.port()
+        text = self.read(common.PICKER_DIR + "PlacePickerActivity.smali")
+        self.assertNotIn("getGeoDataClient", text)
+        self.assertNotIn("iput-object v0, p0", text)
+        self.assertIn("the Places SDK is never initialised", text)
+
+    def test_selection_sends_the_original_extras_in_order(self):
+        self.port()
+        text = self.read(common.PICKER_DIR + "PlacePickerActivity$PlaceAdapter.smali")
+        lines = text.split("\n")
+        _starts, (start, end) = common._method_span(
+            lines, "private sendLocationPickerResult(%s)V" % common.WALLMAN_PLACE)
+        body = "\n".join(lines[start:end])
+        order = [body.index('"%s"' % x) for x in (
+            "extra_compass_location_picker_result", "extra_latitude", "extra_longitude", "extra_name")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("->latitude:D", body)
+        self.assertIn("->longitude:D", body)
+        self.assertIn("putExtra(Ljava/lang/String;D)", body)
+        self.assertIn("putExtra(Ljava/lang/String;Ljava/lang/CharSequence;)", body)
+        self.assertIn("SettingsBroadcastReceiver;->createPendingIntent(", body)
+        self.assertIn('"com.breel.wallpapers19.action.LOCATION_PICKED"', body)
+
+    def test_row_shows_name_and_subtitle(self):
+        self.port()
+        row = self.read(common.PICKER_DIR + "PlacePickerActivity$PlaceAdapter$PlaceViewHolder.smali")
+        self.assertIn(".field mItem:%s" % common.WALLMAN_PLACE, row)
+        self.assertIn("%s->name:Ljava/lang/String;" % common.WALLMAN_PLACE, row)
+        self.assertIn("%s->subtitle:Ljava/lang/String;" % common.WALLMAN_PLACE, row)
+
+    def test_leftover_places_call_fails(self):
+        self.port()
+        self.write(common.PICKER_DIR + "PlacePickerActivity$2.smali",
+                   "    invoke-static {p0}, %sPlaces;->initialize(Landroid/content/Context;)V\n" % _PL)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_places_offline(self.work)
+        self.assertEqual(ctx.exception.patch_id, "post:places:sdk")
+
+    def test_leftover_task_type_fails(self):
+        self.port()
+        self.write(common.PICKER_DIR + "PlacePickerActivity$2.smali",
+                   "    check-cast v0, Lcom/google/android/gms/tasks/Task;\n")
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_places_offline(self.work)
+        self.assertEqual(ctx.exception.patch_id, "post:places:sdk")
+
+    def test_null_client_getter_must_stay_unused(self):
+        self.port()
+        self.write(common.PICKER_DIR + "PlacePickerActivity$2.smali",
+                   "    invoke-static {v0}, %s->access$000(%s)%sGeoDataClient;\n"
+                   % (common.PICKER, common.PICKER, _PL))
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_places_offline(self.work)
+        self.assertEqual(ctx.exception.patch_id, "post:places:dead_refs")
+
+    def test_query_must_be_wired_exactly_once(self):
+        self.port()
+        self.write("smali/x/Other.smali", "    invoke-static {v0, v1}, %s\n" % common.PLACE_SEARCH_QUERY)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_places_offline(self.work)
+        self.assertEqual(ctx.exception.patch_id, "post:places:query")
+
+    def test_helper_that_logs_fails(self):
+        self.port()
+        path = os.path.join(self.work, "smali_classes4", common.PLACE_SEARCH_SMALI[0])
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write("    invoke-static {v0, v1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I\n")
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_places_offline(self.work)
+        self.assertEqual(ctx.exception.patch_id, "post:places:helper:logging")
+
+    def test_missing_internet_permission_fails(self):
+        self.port()
+        self.write("AndroidManifest.xml", MINI_MANIFEST)
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.assert_places_offline(self.work)
+        self.assertEqual(ctx.exception.patch_id, "post:places:internet")
+
+    def test_extra_class_collision_fails(self):
+        self.write("smali_classes2/" + common.PLACE_SEARCH_SMALI[0], ".class x\n")
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.inject_extra_smali(self.work, common.PLACE_SEARCH_SMALI)
+        self.assertEqual(ctx.exception.patch_id, "extra_smali:collision")
+
+    def test_missing_extra_source_fails(self):
+        with self.assertRaises(common.PatchCountError) as ctx:
+            common.inject_extra_smali(self.work, ["com/nowhere/Missing.smali"])
+        self.assertEqual(ctx.exception.patch_id, "extra_smali:source")
+
+
+class PlaceSearchHelperSourceTest(unittest.TestCase):
+    """The checked-in helper smali (generated from java/ by build_smali.sh)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = {}
+        for rel in common.PLACE_SEARCH_SMALI:
+            with open(os.path.join(common.SMALI_SRC_DIR, rel), encoding="utf-8") as fh:
+                cls.text[os.path.basename(rel)] = fh.read()
+        java = os.path.join(common.SCRIPT_DIR, "java", "com", "breel", "wallpapers19", "location")
+        with open(os.path.join(java, "WallmanPlaceSearch.java"), encoding="utf-8") as fh:
+            cls.java = fh.read()
+
+    def test_every_class_is_present_and_marked_generated(self):
+        self.assertEqual(len(self.text), 5)
+        for name, text in self.text.items():
+            self.assertIn("Generated by scripts/port-apks/java/build_smali.sh", text, name)
+            cls = "Lcom/breel/wallpapers19/location/%s;" % name[: -len(".smali")]
+            self.assertTrue(text.startswith(".class "), name)
+            self.assertIn(cls, text.split("\n")[0], name)
+
+    def test_network_contract(self):
+        search = self.text["WallmanPlaceSearch.smali"]
+        # javac folds the constants into the URL pieces.
+        self.assertIn('const-string v1, "%s?name="' % common.PLACE_SEARCH_ENDPOINT, search)
+        self.assertIn('const-string p0, "&count=10&language="', search)
+        self.assertIn('const-string p0, "&format=json"', search)
+        self.assertIn("Ljava/net/URLEncoder;->encode(", search)
+        self.assertIn("Ljava/net/HttpURLConnection;->setConnectTimeout(I)V", search)
+        self.assertIn("Ljava/net/HttpURLConnection;->setReadTimeout(I)V", search)
+        self.assertIn(".field static final CONNECT_TIMEOUT_MS:I = 0x1f40", search)
+        self.assertIn(".field static final READ_TIMEOUT_MS:I = 0x1f40", search)
+        self.assertIn(".field static final MIN_QUERY_LENGTH:I = 0x2", search)
+        self.assertIn(".field static final DEBOUNCE_MS:J = 0x15eL", search)
+        self.assertIn(".field static final MAX_RESULTS:I = 0xa", search)
+        self.assertIn("Ljava/util/Locale;->getLanguage()", search)
+
+    def test_threading_and_stale_drop(self):
+        all_text = "".join(self.text.values())
+        self.assertIn("Landroid/os/Looper;->getMainLooper()", all_text)
+        self.assertIn("Landroid/os/Handler;->postDelayed(", all_text)
+        self.assertIn("Landroid/os/Handler;->post(", self.text["WallmanPlaceSearch$Fetch.smali"])
+        self.assertIn("Ljava/util/concurrent/Executors;->newSingleThreadExecutor()", all_text)
+        self.assertIn(".field private static volatile sGeneration:I", self.text["WallmanPlaceSearch.smali"])
+        # Each runnable compares its generation with the current one (via the synthetic
+        # accessor that reads the volatile field) before doing anything.
+        self.assertIn(".method static synthetic access$100()I\n    .locals 1\n\n"
+                      "    sget v0, Lcom/breel/wallpapers19/location/WallmanPlaceSearch;->sGeneration:I",
+                      self.text["WallmanPlaceSearch.smali"])
+        for name in ("WallmanPlaceSearch$Pending.smali", "WallmanPlaceSearch$Fetch.smali",
+                     "WallmanPlaceSearch$Deliver.smali"):
+            self.assertIn("Lcom/breel/wallpapers19/location/WallmanPlaceSearch;->access$100()I",
+                          self.text[name], name)
+
+    def test_never_logs(self):
+        for name, text in self.text.items():
+            self.assertNotIn("Landroid/util/Log;", text, name)
+            self.assertNotIn("printStackTrace", text, name)
+        self.assertNotIn("Log.", self.java)
+
+    def test_only_reaches_into_p4_through_the_adapter(self):
+        refs = set(re.findall(r"Lcom/breel/wallpapers19/[\w/$]+;->[\w$<>]+", "".join(self.text.values())))
+        p4 = sorted(r for r in refs if "/Wallman" not in r)
+        self.assertEqual(p4, [
+            "Lcom/breel/wallpapers19/location/PlacePickerActivity$PlaceAdapter;->setData",
+            "Lcom/breel/wallpapers19/location/PlacePickerActivity;->access$100",
+            "Lcom/breel/wallpapers19/location/PlacePickerActivity;->isDestroyed",
+            "Lcom/breel/wallpapers19/location/PlacePickerActivity;->isFinishing",
+        ])
+
+
+# --------------------------------------------------------------------------------------
 # §A5.13 PFOLD deterministic H.264 re-encode: pure checks (no ffmpeg needed)
 # --------------------------------------------------------------------------------------
 
@@ -1824,15 +2308,51 @@ class PackWiringTest(unittest.TestCase):
                 self.assertEqual(len(gps), 1)
                 self.assertEqual(gps[0].expect, 2)
                 self.assertEqual(gps[0].files, common.GPS_FILE)
-                self.assertEqual(len(cfg.checks), 1)
+                self.assertEqual(len(cfg.checks), 2)
             else:
                 self.assertEqual(gps, [], name)
+
+    # §A5.17: the packs that ship the Google wind/storm fetchers (grep of all 10 decodes).
+    FEEDS = {
+        "P": {"wind_url": 1, "wind_hour": 1, "storms_url": 1, "feed_consts": 0},
+        "P2": {"wind_url": 1, "wind_hour": 1, "storms_url": 1, "feed_consts": 2},
+        "P3": {"storms_url": 1, "feed_consts": 1},
+        "P5": {"storms_url": 1, "feed_consts": 1},
+    }
+
+    def test_feed_patches_and_counts_per_pack(self):
+        keys = ("wind_url", "wind_hour", "storms_url", "feed_consts")
+        for name, cfg in self.by_name.items():
+            want = self.FEEDS.get(name, {})
+            got = {k: v for k, v in cfg.expect.items() if k in keys}
+            self.assertEqual(got, want, name)
+            patches = {p.id: p.expect for p in cfg.smali if getattr(p, "id", None) in keys}
+            self.assertEqual(patches, want, name)
+
+    def test_place_search_only_in_p4(self):
+        place_ids = {"places_init", "places_query", "places_item", "places_row", "places_bind",
+                     "places_click", "places_access", "places_result"}
+        for name, cfg in self.by_name.items():
+            ids = [i for i in self.ids(cfg) if i in place_ids]
+            if name != "P4":
+                self.assertEqual(ids, [], name)
+                self.assertEqual(tuple(cfg.extra_smali), (), name)
+                continue
+            self.assertEqual(set(ids), place_ids)
+            self.assertEqual(ids.count("places_bind"), 2)
+            self.assertEqual(tuple(cfg.extra_smali), common.PLACE_SEARCH_SMALI)
+            self.assertEqual(cfg.expect["extra_smali"], len(common.PLACE_SEARCH_SMALI))
+            self.assertEqual(cfg.expect["places_bind"], 2)
+            for pid in place_ids - {"places_bind"}:
+                self.assertEqual(cfg.expect[pid], 1, pid)
+            for rel in common.PLACES_DEAD_LISTENERS:
+                self.assertIn(rel, cfg.delete_paths)
 
     def test_checks_run_where_expected(self):
         counts = {name: len(cfg.checks) for name, cfg in self.by_name.items()}
         self.assertEqual(
             counts,
-            {"P": 0, "P1": 1, "P2": 1, "P3": 1, "P4": 1, "P4a": 0, "P5": 0, "P6": 0,
+            {"P": 1, "P1": 1, "P2": 2, "P3": 2, "P4": 2, "P4a": 0, "P5": 1, "P6": 0,
              "P6_EXT": 0, "PFOLD": 0},
         )
 

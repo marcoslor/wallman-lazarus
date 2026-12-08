@@ -24,6 +24,8 @@ from common import (  # noqa: E402
     coarse_op,
     exported_op,
     extract_libs_op,
+    feed_consts_patch,
+    feeds_check,
     framerate_patch,
     kill_patch,
     loc_patch,
@@ -33,7 +35,10 @@ from common import (  # noqa: E402
     redraw_patch,
     rr5_patch,
     rr2_site,
+    storms_url_patch,
     sysprop_patch,
+    wind_hour_patch,
+    wind_url_patch,
 )
 
 P = PackConfig(
@@ -60,8 +65,15 @@ P = PackConfig(
         loc_patch("smali/byi.smali"),
         *pedantic_patch(clinit=0, field_init=1),  # R8: smali/vy.smali `a:Z = true`
         framerate_patch(2),
+        # §A5.17: R8 copies of WindVectorField (smali/ccx.smali) and the storms task
+        # (smali/ccv$b.smali); no named URL constants survive R8.
+        wind_url_patch(1),
+        wind_hour_patch(1),
+        storms_url_patch(1),
+        feed_consts_patch(0),
     ],
     inject_helper=True,
+    checks=[feeds_check(wind=1, storms=1)],
     expect={
         "exported": 1,
         "extract": 1,
@@ -77,6 +89,10 @@ P = PackConfig(
         "pedantic": 1,
         "framerate": 2,
         "egl_preserve": 1,
+        "wind_url": 1,
+        "wind_hour": 1,
+        "storms_url": 1,
+        "feed_consts": 0,
     },
 )
 
@@ -172,9 +188,14 @@ P2 = PackConfig(
         ),
         *pedantic_patch(),
         framerate_patch(2),
+        # §A5.17
+        wind_url_patch(1),
+        wind_hour_patch(1),
+        storms_url_patch(1),
+        feed_consts_patch(2),  # WindVectorField.PROXY_SERVER_URL, StormsProvider.STORMS_URL
     ],
     inject_helper=True,
-    checks=[clouds_check(0)],
+    checks=[clouds_check(0), feeds_check(wind=1, storms=1)],
     expect={
         "exported": 27,
         "extract": 1,
@@ -192,6 +213,10 @@ P2 = PackConfig(
         "framerate": 2,
         "egl_preserve": 1,
         "clouds_https": 0,
+        "wind_url": 1,
+        "wind_hour": 1,
+        "storms_url": 1,
+        "feed_consts": 2,
     },
 )
 
@@ -217,9 +242,12 @@ P3 = PackConfig(
         ),
         *pedantic_patch(),
         framerate_patch(2),
+        # §A5.17: storms only; P3 has no wind field.
+        storms_url_patch(1),
+        feed_consts_patch(1),  # StormsProvider.STORMS_URL
     ],
     inject_helper=True,
-    checks=[clouds_check(1)],
+    checks=[clouds_check(1), feeds_check(wind=0, storms=1)],
     expect={
         "exported": 27,
         "extract": 1,
@@ -233,6 +261,8 @@ P3 = PackConfig(
         "framerate": 2,
         "egl_preserve": 1,
         "clouds_https": 1,
+        "storms_url": 1,
+        "feed_consts": 1,
     },
 )
 
