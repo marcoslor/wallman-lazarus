@@ -68,7 +68,7 @@ class EverydayWidgetRepositoryImpl(
                 AppWidgetManager.EXTRA_APPWIDGET_ID,
                 glanceIds.toString().filter { it.isDigit() }.toInt()
             )
-            _activity?.setResult(ComponentActivity.RESULT_OK, result)
+            _activity?.setResult(Activity.RESULT_OK, result)
         }
     }
 

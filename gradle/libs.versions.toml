@@ -3,22 +3,23 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 
-# Compose: versions pinned to what androidx.compose:compose-bom:2026.06.01 resolves to.
-# The KMP library modules declare dependencies per source set, where a BOM platform is
-# awkward, so the catalog carries the BOM's versions directly.
-# Newer stable Compose (1.12+/Material3 1.5, BOM 2026.08.00+) and the AndroidX releases below
-# that are capped require compileSdk 37+ (37.1 for Compose 1.13); this project stays on
-# compileSdk 36, so each library is on its newest stable release that still compiles against 36.
-compose = "1.11.4"
-compose_material3 = "1.4.0"
+# Compose: the KMP library modules declare dependencies per source set, where a BOM platform
+# is awkward, so the catalog pins versions directly.
+# Material3 1.5.0 is the first stable release with the Expressive components (button groups,
+# floating toolbars, FAB menu, loading/wavy indicators, MaterialShapes, flexible app bars); it
+# requires compileSdk 37, so compileSdk is 37 (targetSdk stays 36). Compose UI/foundation stay on
+# 1.12.1 (compose-bom 2026.09.00): 1.13.x (compose-bom 2026.11.01+) needs compileSdk 37.1,
+# which is not the installed android-37.0 platform.
+compose = "1.12.1"
+compose_material3 = "1.5.0"
 compose_material_icons = "1.7.8"
 compose_glance = "1.2.0"
 compose_material3_colors = "1.0.0-alpha01"
-compose_navigation = "2.9.8"
+compose_navigation = "2.10.2"
 androidx_graphics_shapes = "1.1.0"
 
-androidx_core = "1.18.0"
-androidx_lifecycle = "2.10.0"
+androidx_core = "1.19.1"
+androidx_lifecycle = "2.11.1"
 androidx_activity = "1.13.0"
 androidx_startup = "1.2.0"
 androidx_splashscreen = "1.2.0"
