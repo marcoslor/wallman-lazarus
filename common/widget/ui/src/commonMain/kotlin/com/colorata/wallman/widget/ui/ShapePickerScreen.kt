@@ -1,5 +1,6 @@
 package com.colorata.wallman.widget.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.animateFloatAsState
@@ -137,11 +138,22 @@ private fun ShapeOption(
         motion.fastSpatialSpec(),
         label = "scale"
     )
+    // Colour changes take effects springs (no overshoot); geometry takes spatial springs.
+    val container by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        motion.defaultEffectsSpec(),
+        label = "container"
+    )
+    val glyph by animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        motion.defaultEffectsSpec(),
+        label = "glyph"
+    )
     val name = rememberString(shape.name)
     Surface(
         shape = RoundedCornerShape(corner),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = container,
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
         else MaterialTheme.colorScheme.onSurface,
         modifier = modifier
@@ -165,8 +177,7 @@ private fun ShapeOption(
                     painter = painterResource(id = shape.resId),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize().padding(6.dp),
-                    tint = if (selected) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outlineVariant
+                    tint = glyph
                 )
                 if (selected) {
                     Surface(

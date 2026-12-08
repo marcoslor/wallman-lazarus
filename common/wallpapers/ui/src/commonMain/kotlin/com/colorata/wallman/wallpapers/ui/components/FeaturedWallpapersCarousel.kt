@@ -25,7 +25,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +78,8 @@ fun FeaturedWallpapersCarousel(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
+            // TalkBack announces "item N of M" from the collection semantics (M3 carousel a11y).
+            .semantics { collectionInfo = CollectionInfo(rowCount = 1, columnCount = wallpapers.size) }
     ) { index ->
         val wallpaper = wallpapers[index]
         val name = rememberString(remember(wallpaper) { wallpaper.shortName() })
@@ -82,7 +88,10 @@ fun FeaturedWallpapersCarousel(
                 .fillMaxSize()
                 .maskClip(MaterialTheme.shapes.extraLarge)
                 .clickable(role = Role.Button) { onClick(wallpaper) }
-                .semantics { contentDescription = name }
+                .semantics {
+                    contentDescription = name
+                    collectionItemInfo = CollectionItemInfo(0, 1, index, 1)
+                }
                 .testTag("Wallpaper")
         ) {
             Image(
