@@ -11,9 +11,7 @@ configuration {
         +libs.kotlin.serialization
         +libs.compose.runtime
         +libs.compose.material.icons
-    }
-
-    internal {
+        // MaterialNavGraphBuilder exposes the theme's MotionScheme, so material3 is API here.
         +libs.compose.material3
     }
     namespace = "core.data"

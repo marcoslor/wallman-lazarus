@@ -1,5 +1,12 @@
 package com.colorata.wallman.core.data
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material3.MotionScheme
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -22,7 +29,9 @@ import kotlin.reflect.KProperty
 
 class MaterialNavGraphBuilder(
     private val builder: NavGraphBuilder,
-    val animation: Animation
+    val animation: Animation,
+    /** Expressive motion scheme of the current theme; nav transitions are spring-based. */
+    val motion: MotionScheme = MotionScheme.expressive(),
 ) {
     fun composable(
         route: String,
@@ -66,30 +75,46 @@ internal class NavigationDestinationScopeImpl(private val entry: NavBackStackEnt
 
 fun NavigationDestinationScope.parameter(): NavigationDestinationScope = this
 
+/*
+ * Navigation transitions use the Expressive MotionScheme springs.
+ *
+ * - Top-level destinations (flat): fade-through with a subtle spatial scale.
+ * - Child destinations (continuous): shared-axis X forward/back.
+ * - Pop exits shrink toward 90 % while fading, matching the in-app predictive-back pattern;
+ *   Navigation Compose seeks these pop transitions while the back gesture is in progress.
+ */
+
+private fun MaterialNavGraphBuilder.fadeThroughIn(): EnterTransition =
+    fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = 0.94f)
+
+private fun MaterialNavGraphBuilder.fadeThroughOut(): ExitTransition =
+    fadeOut(motion.fastEffectsSpec())
+
+private fun MaterialNavGraphBuilder.predictiveBackOut(): ExitTransition =
+    fadeOut(motion.defaultEffectsSpec()) + scaleOut(motion.defaultSpatialSpec(), targetScale = 0.9f)
+
+private fun MaterialNavGraphBuilder.sharedAxisXIn(forward: Boolean): EnterTransition =
+    slideInHorizontally(motion.defaultSpatialSpec()) { if (forward) it / 6 else -it / 6 } +
+            fadeIn(motion.defaultEffectsSpec())
+
+private fun MaterialNavGraphBuilder.sharedAxisXOut(forward: Boolean): ExitTransition =
+    slideOutHorizontally(motion.defaultSpatialSpec()) { if (forward) -it / 6 else it / 6 } +
+            fadeOut(motion.fastEffectsSpec())
+
 fun MaterialNavGraphBuilder.flatComposable(
     destination: Destination,
     hasContinuousChildren: Boolean = false,
     enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        materialFadeThroughIn(initialScale = 1f, durationMillis = animation.durationSpec.medium2)
+        fadeThroughIn()
     },
     exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        if (hasContinuousChildren) materialSharedAxisXOut(
-            forward = true,
-            100,
-            animation.durationSpec.medium2
-        )
-        else materialFadeThroughOut(durationMillis = animation.durationSpec.medium2)
+        if (hasContinuousChildren) sharedAxisXOut(forward = true) else fadeThroughOut()
     },
     popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (hasContinuousChildren) materialSharedAxisXIn(
-            forward = false,
-            100,
-            animation.durationSpec.medium2
-        )
-        else materialFadeThroughIn(initialScale = 1f, durationMillis = animation.durationSpec.medium2)
+        if (hasContinuousChildren) sharedAxisXIn(forward = false) else fadeThroughIn()
     },
     popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        materialFadeThroughOut(durationMillis = animation.durationSpec.medium2)
+        predictiveBackOut()
     },
     content: @Composable NavigationDestinationScope.() -> Unit
 ) {
@@ -110,28 +135,16 @@ fun MaterialNavGraphBuilder.continuousComposable(
     destination: Destination,
     hasContinuousChildren: Boolean = false,
     enterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        materialSharedAxisXIn(forward = true, 100, durationMillis = animation.durationSpec.medium2)
+        sharedAxisXIn(forward = true)
     },
     exitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        if (hasContinuousChildren) materialSharedAxisXOut(
-            forward = true,
-            100,
-            animation.durationSpec.medium2
-        )
-        else materialFadeThroughOut(durationMillis = animation.durationSpec.medium2)
+        if (hasContinuousChildren) sharedAxisXOut(forward = true) else fadeThroughOut()
     },
     popEnterTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-        if (hasContinuousChildren) materialSharedAxisXIn(
-            forward = false,
-            100,
-            animation.durationSpec.medium2
-        )
-        else materialFadeThroughIn(durationMillis = animation.durationSpec.medium2)
+        if (hasContinuousChildren) sharedAxisXIn(forward = false) else fadeThroughIn()
     },
     popExitTransition: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-        materialSharedAxisXOut(
-            forward = false, 100, durationMillis = animation.durationSpec.medium2
-        )
+        predictiveBackOut() + slideOutHorizontally(motion.defaultSpatialSpec()) { it / 8 }
     },
     content: @Composable NavigationDestinationScope.() -> Unit
 ) = flatComposable(

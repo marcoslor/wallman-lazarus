@@ -6,7 +6,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.colorata.animateaslifestyle.material3.isCompact
+import com.colorata.wallman.core.ui.util.isCompact
 import com.colorata.wallman.core.ui.util.LocalWindowSizeConfiguration
 
 data class Spacing(

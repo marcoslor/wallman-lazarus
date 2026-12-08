@@ -1,5 +1,6 @@
 package com.colorata.wallman.core.impl
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,8 +72,9 @@ class NavigationControllerImpl : NavigationController {
                 }
             }
         }
+        val motion = MaterialTheme.motionScheme
         NavHost(navController, startDestination = startDestination.path, modifier = modifier) {
-            val navBuilder = MaterialNavGraphBuilder(this, animation)
+            val navBuilder = MaterialNavGraphBuilder(this, animation, motion)
             navBuilder.builder()
         }
     }

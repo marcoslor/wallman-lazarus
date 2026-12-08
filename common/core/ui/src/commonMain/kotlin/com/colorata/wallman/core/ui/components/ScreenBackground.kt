@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import com.colorata.wallman.core.data.animation
 
 @Composable
 fun ScreenBackground(
@@ -31,9 +30,9 @@ fun ScreenBackground(
     gradientType: GradientType = GradientType.Vertical,
 ) {
     val surfaceColor = MaterialTheme.colorScheme.surface
-    val animation = MaterialTheme.animation
+    val fadeSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
     AnimatedContent(bitmap, transitionSpec = {
-        fadeIn(animation.emphasized()) togetherWith fadeOut(animation.emphasized())
+        fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec)
     }, label = "") { image ->
         Box(
             modifier

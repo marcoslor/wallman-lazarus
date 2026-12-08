@@ -16,8 +16,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.colorata.animateaslifestyle.Transition
-import com.colorata.animateaslifestyle.fade
+import com.colorata.wallman.core.ui.animation.Transition
+import com.colorata.wallman.core.ui.animation.fade
 import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.theme.emphasizedEnterExit

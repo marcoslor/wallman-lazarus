@@ -21,6 +21,16 @@ object Strings {
     val features = simplifiedLocaleOf("Features", "Функции")
     val more = simplifiedLocaleOf("More", "Больше")
     val exploreNew = simplifiedLocaleOf("Explore new", "Познавайте больше")
+    val featured = simplifiedLocaleOf("Featured", "Избранное")
+    val allWallpapers = simplifiedLocaleOf("All wallpapers", "Все обои")
+    val shuffle = simplifiedLocaleOf("Shuffle", "Случайные")
+    val back = simplifiedLocaleOf("Back", "Назад")
+    val apply = simplifiedLocaleOf("Apply", "Применить")
+    val downloadingPercent = simplifiedLocaleOf("Downloading %s%%", "Загрузка %s%%")
+    val wallpaperType = simplifiedLocaleOf("Wallpaper type", "Тип обоев")
+    val variants = simplifiedLocaleOf("Variants", "Варианты")
+    val wallpaperCount = simplifiedLocaleOf("%s wallpapers", "Обоев: %s")
+    val selected = simplifiedLocaleOf("Selected", "Выбрано")
     val goToMaps = simplifiedLocaleOf("Go to maps", "Найти на карте")
     val ok = simplifiedLocaleOf("Ok", "Ок")
     val confirm = simplifiedLocaleOf("Confirm", "Подтвердить")
@@ -44,9 +54,9 @@ object Strings {
         simplifiedLocaleOf("Couldn't open app settings", "Не удалось открыть настройки приложения")
     val permissionNeededDescription =
         simplifiedLocaleOf(
-            "WallMan needs \"Install unknown apps\" permission because wallpaper " +
+            "WallMan Lazarus needs \"Install unknown apps\" permission because wallpaper " +
                     "packs are packaged into apps",
-            "WallMan нужно разрешение \"Устанавливать неизвестные приложения\", " +
+            "WallMan Lazarus нужно разрешение \"Устанавливать неизвестные приложения\", " +
                     "потому что паки обоев являются приложениями"
         )
 
@@ -71,10 +81,17 @@ object Strings {
     val githubMirror = simplifiedLocaleOf("Github Mirror", "Зеркало Github")
     val githackMirror = simplifiedLocaleOf("Githack Mirror", "Зеркало Githack")
 
-    val aboutWallMan = simplifiedLocaleOf("About WallMan", "О WallMan")
-    val versionOfWallMan = simplifiedLocaleOf("Version of WallMan", "Версия WallMan")
+    val aboutWallMan = simplifiedLocaleOf("About WallMan Lazarus", "О WallMan Lazarus")
+    val versionOfWallMan = simplifiedLocaleOf("Version of WallMan Lazarus", "Версия WallMan Lazarus")
     val developer = simplifiedLocaleOf("Developer", "Разработчик")
     val colorata = simplifiedLocaleOf("Colorata", "Colorata")
+    val appName = simplifiedLocaleOf("WallMan Lazarus", "WallMan Lazarus")
+    val basedOnWallMan = simplifiedLocaleOf(
+        "A revival of WallMan, the original app by Colorata",
+        "Возрождение WallMan — оригинального приложения от Colorata"
+    )
+    val originalApp = simplifiedLocaleOf("Original WallMan", "Оригинальный WallMan")
+    val maintainer = simplifiedLocaleOf("Lazarus fork", "Форк Lazarus")
     val tapToOpen = simplifiedLocaleOf("Tap to open", "Нажмите, чтобы открыть")
     val github = simplifiedLocaleOf("GitHub", "GitHub")
     val reportBug = simplifiedLocaleOf("Report bug", "Сообщить об ошибке")

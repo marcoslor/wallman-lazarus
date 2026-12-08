@@ -7,7 +7,6 @@ configuration {
         +projects.common.core.data
     }
     external {
-        +libs.colorata.animations
 
         +libs.androidx.lifecycle.compose
         +libs.androidx.lifecycle.viewmodel

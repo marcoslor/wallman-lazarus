@@ -20,7 +20,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
-import com.colorata.animateaslifestyle.Transition
+import com.colorata.wallman.core.ui.animation.Transition
 import com.colorata.wallman.core.data.animation
 import com.colorata.wallman.core.ui.animation.animateVisibility
 import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
