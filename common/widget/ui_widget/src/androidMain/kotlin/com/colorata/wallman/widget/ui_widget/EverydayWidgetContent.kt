@@ -45,7 +45,8 @@ class EverydayWidgetContent(
         provideContent {
             val size = LocalSize.current
             val squareSize = minOf(size.width, size.height)
-            val state = runCatching { currentState<Preferences>() }.getOrNull()
+            // currentState is composable and may not be wrapped in runCatching (Compose 1.10+).
+            val state: Preferences? = currentState<Preferences>()
             val shape = runCatching { state?.get(intPreferencesKey(EverydayWidget.shapeKey)) }
                 .getOrDefault(R.drawable.ic_clever) ?: R.drawable.ic_clever
             val hashCode =

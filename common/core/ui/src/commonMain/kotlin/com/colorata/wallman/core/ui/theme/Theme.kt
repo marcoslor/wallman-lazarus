@@ -35,7 +35,6 @@ import com.colorata.animateaslifestyle.AnimationsPerformance
 import com.colorata.animateaslifestyle.LocalAnimationsPerformance
 import com.colorata.wallman.core.ui.util.ProvideBitmapAssetStorePreview
 import com.colorata.wallman.core.ui.util.ProvideWindowSize
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlin.math.ln
 
 internal val DarkColorScheme = darkColorScheme(
@@ -70,31 +69,6 @@ fun WallManTheme(
 
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
-    }
-    val view = LocalView.current
-    val surfaceColor = colorScheme.surface
-    val surfaceTintColor = colorScheme.surfaceTint
-    val controller = rememberSystemUiController()
-    if (!view.isInEditMode) {
-        SideEffect {
-            (view.context as Activity).window.apply {
-                WindowCompat.getInsetsController(this, view).isAppearanceLightStatusBars =
-                    !darkTheme
-                WindowCompat.getInsetsController(this, view).isAppearanceLightNavigationBars =
-                    !darkTheme
-                if (Build.VERSION.SDK_INT < 30) {
-                    statusBarColor = surfaceColor.toArgb()
-                    val alpha = ((4.5f * ln(3f + 1)) + 2f) / 100f
-                    controller.setNavigationBarColor(
-                        surfaceTintColor.copy(alpha = alpha).compositeOver(surfaceColor),
-                        darkIcons = !darkTheme
-                    )
-                } else {
-                    controller.setSystemBarsColor(Color.Transparent, darkIcons = !darkTheme)
-                    setDecorFitsSystemWindows(false)
-                }
-            }
-        }
     }
     CompositionLocalProvider(
         LocalSpacing provides remember { Spacing() },

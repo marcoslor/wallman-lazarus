@@ -16,6 +16,7 @@ typealias SerializableImmutableList<T> = @Serializable(ImmutableListSerializer::
 
 internal class ImmutableListSerializer<T>(private val dataSerializer: KSerializer<T>) :
     KSerializer<ImmutableList<T>> {
+    @OptIn(kotlinx.serialization.SealedSerializationApi::class)
     private class PersistentListDescriptor : SerialDescriptor by serialDescriptor<List<String>>() {
         @ExperimentalSerializationApi
         override val serialName: String = "kotlinx.serialization.immutable.ImmutableList"

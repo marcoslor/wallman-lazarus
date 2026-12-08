@@ -1,11 +1,8 @@
-import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.findPlugin
-import org.gradle.kotlin.dsl.getValue
-import org.gradle.kotlin.dsl.getting
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 
@@ -29,15 +26,15 @@ internal fun Configuration.apply(project: Project) {
     val androidMainDeps = dependencies.flatMap { it.androidMain }
     val androidTestDeps = dependencies.flatMap { it.androidTest }
 
+    val moduleNamespace = "com.colorata.wallman.$namespace"
+    project.androidTarget {
+        this.namespace = moduleNamespace
+        if (commonTestDeps.isNotEmpty() || androidTestDeps.isNotEmpty()) withHostTest { }
+    }
+
     project.kotlin {
-        androidTarget()
-        sourceSets.all {
-            languageSettings {
-                languageVersion = "1.9"
-            }
-        }
         sourceSets.apply {
-            val commonMain by getting {
+            getByName("commonMain") {
                 dependencies {
                     modules.forEach {
                         implementation(it)
@@ -46,18 +43,18 @@ internal fun Configuration.apply(project: Project) {
                 configure(commonMainDeps)
             }
             if (commonTestDeps.isNotEmpty()) {
-                val commonTest by getting {
+                getByName("commonTest") {
                     dependencies {
                         implementation(kotlin("test"))
                     }
                     configure(commonTestDeps)
                 }
             }
-            val androidMain by getting {
+            getByName("androidMain") {
                 configure(androidMainDeps)
             }
             if (androidTestDeps.isNotEmpty()) {
-                val androidTest by getting {
+                getByName("androidHostTest") {
                     dependencies {
                         implementation(kotlin("test"))
                     }
@@ -67,9 +64,6 @@ internal fun Configuration.apply(project: Project) {
         }
     }
 
-    project.android {
-        this.namespace = "com.colorata.wallman.${this@apply.namespace}"
-    }
 }
 
 // Using this block because not able to callback
@@ -117,10 +111,6 @@ fun Project.gradleProperty(name: String): String? = providers.gradleProperty(nam
 
 internal fun Project.kotlin(block: KotlinMultiplatformExtension.() -> Unit) {
     extensions.configure(KotlinMultiplatformExtension::class.java, block)
-}
-
-internal fun Project.android(block: LibraryExtension.() -> Unit) {
-    extensions.configure(LibraryExtension::class.java, block)
 }
 
 fun Configuration.commonMain(block: SourceDependenciesScope.() -> Unit) {

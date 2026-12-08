@@ -43,17 +43,16 @@ import com.colorata.wallman.wallpapers.categoryWallpapers
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
-context(WallpapersModule)
+context(module: WallpapersModule)
 fun MaterialNavGraphBuilder.categoriesScreen() {
     flatComposable(Destinations.CategoriesDestination(), hasContinuousChildren = true) {
-        CategoriesScreen(Modifier.navigationPadding())
+        CategoriesScreen(module, Modifier.navigationPadding())
     }
 }
 
-context(WallpapersModule)
 @Composable
-fun CategoriesScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { CategoriesViewModel() }
+fun CategoriesScreen(module: WallpapersModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.CategoriesViewModel() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     CategoriesScreen(state, modifier)
 }

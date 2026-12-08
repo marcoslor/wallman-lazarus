@@ -19,6 +19,7 @@ internal class ImmutableMapSerializer<K, V>(
     private val valueSerializer: KSerializer<V>
 ) :
     KSerializer<ImmutableMap<K, V>> {
+    @OptIn(kotlinx.serialization.SealedSerializationApi::class)
     private class ImmutableMapDescriptor : SerialDescriptor by serialDescriptor<List<String>>() {
         @ExperimentalSerializationApi
         override val serialName: String = "kotlinx.serialization.immutable.ImmutableMap"

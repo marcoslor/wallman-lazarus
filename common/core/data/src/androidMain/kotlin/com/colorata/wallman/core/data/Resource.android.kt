@@ -22,13 +22,13 @@ actual fun painterDrawable(resource: Resource.Drawable): Painter {
 }
 
 private fun mapResourceToId(resource: Resource.Drawable): Int =
-    // TODO: Add actual mapping
+    // TODO: Add actual mapping (unused placeholder; androidx.core no longer ships ic_call_answer)
     when (resource) {
-        Resource.Drawable.CLEVER -> androidx.core.R.drawable.ic_call_answer
-        Resource.Drawable.CIRCLE -> androidx.core.R.drawable.ic_call_answer
-        Resource.Drawable.LOGO -> androidx.core.R.drawable.ic_call_answer
-        Resource.Drawable.SCALLOP -> androidx.core.R.drawable.ic_call_answer
-        Resource.Drawable.SQUARE -> androidx.core.R.drawable.ic_call_answer
+        Resource.Drawable.CLEVER -> android.R.drawable.sym_def_app_icon
+        Resource.Drawable.CIRCLE -> android.R.drawable.sym_def_app_icon
+        Resource.Drawable.LOGO -> android.R.drawable.sym_def_app_icon
+        Resource.Drawable.SCALLOP -> android.R.drawable.sym_def_app_icon
+        Resource.Drawable.SQUARE -> android.R.drawable.sym_def_app_icon
     }
 
 private class AndroidBitmapAssetStore(

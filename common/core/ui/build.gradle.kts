@@ -14,6 +14,8 @@ configuration {
 
         +libs.compose.navigation
         +libs.compose.material3
+        +libs.compose.foundation
+        +libs.androidx.graphics.shapes
         +libs.compose.material3.windowsize
         +libs.compose.ui.util
         +libs.compose.ui.tooling
@@ -22,7 +24,6 @@ configuration {
 
     internal {
         +libs.kotlin.immutable
-        +libs.compose.systemui
         +libs.compose.material3.colors
     }
     namespace = "core.ui"

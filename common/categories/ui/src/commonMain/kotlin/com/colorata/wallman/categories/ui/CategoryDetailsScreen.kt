@@ -15,18 +15,17 @@ import com.colorata.wallman.core.data.viewModel
 import com.colorata.wallman.wallpapers.WallpapersModule
 import com.colorata.wallman.wallpapers.ui.components.FilteredWallpaperCards
 
-context(WallpapersModule)
+context(module: WallpapersModule)
 fun MaterialNavGraphBuilder.categoryDetailsScreen() {
     continuousComposable(Destinations.CategoryDetailsDestination()) {
         val index by parameter()
-        CategoryDetailsScreen(categoryIndex = index?.toInt() ?: 0)
+        CategoryDetailsScreen(module, categoryIndex = index?.toInt() ?: 0)
     }
 }
 
-context(WallpapersModule)
 @Composable
-fun CategoryDetailsScreen(categoryIndex: Int, modifier: Modifier = Modifier) {
-    val viewModel = viewModel { CategoryDetailsViewModel(categoryIndex) }
+fun CategoryDetailsScreen(module: WallpapersModule, categoryIndex: Int, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.CategoryDetailsViewModel(categoryIndex) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     CategoryDetailsScreen(state, modifier)
 }

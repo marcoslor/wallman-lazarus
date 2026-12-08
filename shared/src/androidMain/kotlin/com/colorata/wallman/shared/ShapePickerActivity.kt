@@ -9,7 +9,7 @@ class ShapePickerActivity: GraphActivity() {
     override fun Content() {
         val graph = LocalGraph.current
         with(graph.widgetModule) {
-            ShapePickerScreen()
+            ShapePickerScreen(this)
         }
     }
 }

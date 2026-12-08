@@ -38,17 +38,16 @@ import com.colorata.wallman.core.ui.util.fullLineItem
 import com.colorata.wallman.settings.overview.api.SettingsOverviewDestination
 import com.colorata.wallman.settings.about.viewmodel.SettingsViewModel
 
-context(CoreModule)
+context(module: CoreModule)
 fun MaterialNavGraphBuilder.settingsScreen() {
     flatComposable(Destinations.SettingsOverviewDestination(), hasContinuousChildren = true) {
-        SettingsScreen(Modifier.navigationPadding())
+        SettingsScreen(module, Modifier.navigationPadding())
     }
 }
 
-context(CoreModule)
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { SettingsViewModel() }
+fun SettingsScreen(module: CoreModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.SettingsViewModel() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     SettingsScreen(state, modifier)
 }

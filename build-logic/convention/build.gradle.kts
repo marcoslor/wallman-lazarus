@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     `kotlin-dsl`
@@ -11,16 +11,16 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
-
-tasks.withType<KotlinCompile>().configureEach {
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.10")
-    implementation("com.android.tools.build:gradle:8.1.1")
+    compileOnly(libs.gradle.plugin.android)
+    compileOnly(libs.gradle.plugin.kotlin)
+    compileOnly(libs.gradle.plugin.compose.compiler)
 }
 
 gradlePlugin {

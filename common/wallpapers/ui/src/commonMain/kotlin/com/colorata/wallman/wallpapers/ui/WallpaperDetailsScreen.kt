@@ -71,18 +71,17 @@ import com.colorata.wallman.wallpapers.ui.components.PreviewImage
 import com.colorata.wallman.wallpapers.viewmodel.WallpaperDetailsViewModel
 import com.colorata.wallman.wallpapers.walls
 
-context(WallpapersModule)
+context(module: WallpapersModule)
 fun MaterialNavGraphBuilder.wallpaperDetailsScreen() {
     flatComposable(Destinations.WallpaperDetailsDestination()) {
         val index by parameter()
-        WallpaperDetailsScreen(wallpaperIndex = index?.toInt() ?: 0)
+        WallpaperDetailsScreen(module, wallpaperIndex = index?.toInt() ?: 0)
     }
 }
 
-context(WallpapersModule)
 @Composable
-fun WallpaperDetailsScreen(wallpaperIndex: Int, modifier: Modifier = Modifier) {
-    val viewModel = viewModel { WallpaperDetailsViewModel(wallpaperIndex) }
+fun WallpaperDetailsScreen(module: WallpapersModule, wallpaperIndex: Int, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.WallpaperDetailsViewModel(wallpaperIndex) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     WallpaperDetailsScreen(state, modifier)
 }

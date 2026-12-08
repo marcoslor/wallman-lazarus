@@ -28,6 +28,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 private const val DELAY_BETWEEN_ITEMS = 100L
@@ -37,12 +38,11 @@ interface VisibilityList<T> : ImmutableList<T> {
     val visible: SnapshotStateList<Boolean>
 }
 
-context(CoroutineScope)
 suspend fun <T> VisibilityList<T>.animateVisibility(
     visible: Boolean,
     startIndex: Int = 0,
     delayBetweenItems: Long = 50
-) {
+): Unit = coroutineScope {
     suspend fun withAsync(block: suspend () -> Unit) {
         launch {
             block()
@@ -52,7 +52,7 @@ suspend fun <T> VisibilityList<T>.animateVisibility(
     suspend fun animate(index: Int, forward: Boolean = true) {
         if (index in indices) {
             withAsync {
-                this.visible[index] = visible
+                this@animateVisibility.visible[index] = visible
             }
             withAsync {
                 delay(delayBetweenItems)
@@ -72,13 +72,12 @@ suspend fun <T> VisibilityList<T>.animateVisibility(
     }
 }
 
-context(CoroutineScope)
 suspend fun <T> VisibilityList<T>.animateVisibilityAsGrid(
     visible: Boolean,
     cells: Int,
     startIndex: Int = 0,
     delayBetweenItems: Long = 50
-) {
+): Unit = coroutineScope {
     suspend fun withAsync(block: suspend () -> Unit) {
         launch {
             block()
@@ -89,7 +88,7 @@ suspend fun <T> VisibilityList<T>.animateVisibilityAsGrid(
     suspend fun animate(index: Int, forward: Boolean = true) {
         if (index in indices && !already[index]) {
             withAsync {
-                this.visible[index] = visible
+                this@animateVisibilityAsGrid.visible[index] = visible
             }
             withAsync {
                 val finalIndex = if (forward) index + 1 else index - 1
@@ -122,7 +121,6 @@ suspend fun <T> VisibilityList<T>.animateVisibilityAsGrid(
     }
 }
 
-context(CoroutineScope)
 suspend fun <T> VisibilityList<T>.animateVisibility(
     visibleIndexes: List<Int>,
     firstVisibleIndex: Int,
@@ -138,7 +136,6 @@ suspend fun <T> VisibilityList<T>.animateVisibility(
     )
 }
 
-context(CoroutineScope)
 suspend fun <T> VisibilityList<T>.animateVisibilityAsGrid(
     cells: Int,
     visibleIndexes: List<Int>,

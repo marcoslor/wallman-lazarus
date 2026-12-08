@@ -32,17 +32,16 @@ import com.colorata.wallman.settings.mirror.api.MirrorDestination
 import com.colorata.wallman.settings.mirror.ui.components.MirrorCard
 import com.colorata.wallman.settings.mirror.viewmodel.MirrorViewModel
 
-context(CoreModule)
+context(module: CoreModule)
 fun MaterialNavGraphBuilder.mirrorScreen() {
     continuousComposable(Destinations.MirrorDestination()) {
-        MirrorScreen()
+        MirrorScreen(module)
     }
 }
 
-context(CoreModule)
 @Composable
-fun MirrorScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { MirrorViewModel() }
+fun MirrorScreen(module: CoreModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.MirrorViewModel() }
     val state by viewModel.state.collectAsState()
     MirrorScreen(state, modifier)
 }

@@ -70,17 +70,16 @@ import com.colorata.wallman.ui.icons.BugReport
 import com.colorata.wallman.ui.icons.Code
 import kotlinx.collections.immutable.persistentListOf
 
-context(CoreModule)
+context(module: CoreModule)
 fun MaterialNavGraphBuilder.aboutScreen() {
     continuousComposable(Destinations.AboutDestination()) {
-        AboutScreen()
+        AboutScreen(module)
     }
 }
 
-context(CoreModule)
 @Composable
-fun AboutScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { AboutViewModel() }
+fun AboutScreen(module: CoreModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.AboutViewModel() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     AboutScreen(state, modifier)
 }

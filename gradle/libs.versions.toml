@@ -1,65 +1,80 @@
 [versions]
-compose = "1.6.0-alpha08"
-compose_compiler = "1.5.4"
-compose_material3 = "1.2.0-alpha10"
-compose_glance = "1.0.0"
+# Toolchain
+agp = "9.5.3"
+kotlin = "2.5.0"
+
+# Compose: versions pinned to what androidx.compose:compose-bom:2026.06.01 resolves to.
+# The KMP library modules declare dependencies per source set, where a BOM platform is
+# awkward, so the catalog carries the BOM's versions directly.
+# Newer stable Compose (1.12+/Material3 1.5, BOM 2026.08.00+) and the AndroidX releases below
+# that are capped require compileSdk 37+ (37.1 for Compose 1.13); this project stays on
+# compileSdk 36, so each library is on its newest stable release that still compiles against 36.
+compose = "1.11.4"
+compose_material3 = "1.4.0"
+compose_material_icons = "1.7.8"
+compose_glance = "1.2.0"
 compose_material3_colors = "1.0.0-alpha01"
-compose_systemui = "0.31.3-beta"
-compose_navigation = "2.7.5"
+compose_navigation = "2.9.8"
+androidx_graphics_shapes = "1.1.0"
 
-androidx_core = "1.12.0"
-androidx_lifecycle = "2.6.2"
-androidx_activity = "1.8.0"
-androidx_datastore = "1.0.0"
-androidx_startup = "1.1.1"
-androidx_splashscreen = "1.0.1"
-androidx_work = "2.8.1"
-androidx_benchmark = "1.2.0"
+androidx_core = "1.18.0"
+androidx_lifecycle = "2.10.0"
+androidx_activity = "1.13.0"
+androidx_startup = "1.2.0"
+androidx_splashscreen = "1.2.0"
+androidx_work = "2.12.0"
+androidx_benchmark = "1.5.0"
+androidx_test_junit = "1.3.0"
+androidx_test_espresso = "3.7.0"
+androidx_test_uiautomator = "2.4.1"
+profileinstaller = "1.4.1"
 
-androidx_junit = "1.1.5"
 junit = "4.13.2"
 
-kotlin = "1.9.20"
-kotlin_plugin_serialization = "1.9.10"
-kotlin_serialization = "1.6.0"
-kotlin_immutable = "0.3.5"
-kotlin_coroutines = "1.7.2"
+kotlin_serialization = "1.13.0"
+kotlin_immutable = "0.5.2"
+kotlin_coroutines = "1.11.0"
 
+# Ktor stays on the 2.3 line: the streamed, SHA-256-verified pack download is written against
+# its ByteReadChannel semantics and is intentionally left untouched by the UI redesign.
+ktor = "2.3.13"
+androidx_datastore = "1.3.0"
 colorata_animations = "1.0.0-alpha15"
 
-ktor = "2.3.1"
-profileinstaller = "1.3.1"
-agp = "8.1.2"
 [libraries]
 compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "compose" }
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
+compose-animation-graphics = { module = "androidx.compose.animation:animation-graphics", version.ref = "compose" }
 compose-activity = { module = "androidx.activity:activity-compose", version.ref = "androidx_activity" }
 compose-ui-util = { module = "androidx.compose.ui:ui-util", version.ref = "compose" }
-compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4-android", version.ref = "compose" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "compose" }
-compose-ui-tooling-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "compose" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose_material3" }
 compose-material3-windowsize = { module = "androidx.compose.material3:material3-window-size-class", version.ref = "compose_material3" }
+compose-material-icons = { module = "androidx.compose.material:material-icons-core", version.ref = "compose_material_icons" }
 compose_navigation = { module = "androidx.navigation:navigation-compose", version.ref = "compose_navigation" }
 compose_glance = { module = "androidx.glance:glance", version.ref = "compose_glance" }
 compose_glance_appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "compose_glance" }
 compose_material3_colors = { module = "dev.sasikanth:material-color-utilities", version.ref = "compose_material3_colors" }
-compose_systemui = { module = "com.google.accompanist:accompanist-systemuicontroller", version.ref = "compose_systemui" }
-
+androidx_graphics_shapes = { module = "androidx.graphics:graphics-shapes", version.ref = "androidx_graphics_shapes" }
 
 androidx_core = { module = "androidx.core:core-ktx", version.ref = "androidx_core" }
-androidx_lifecycle = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx_lifecycle" }
 androidx_lifecycle_compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx_lifecycle" }
 androidx_lifecycle_viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx_lifecycle" }
+androidx_lifecycle_viewmodel_compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx_lifecycle" }
 androidx_activity = { module = "androidx.activity:activity-ktx", version.ref = "androidx_activity" }
-androidx_datastore = { module = "androidx.datastore:datastore", version.ref = "androidx_datastore" }
 androidx_startup = { module = "androidx.startup:startup-runtime", version.ref = "androidx_startup" }
 androidx_splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx_splashscreen" }
 androidx_work = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx_work" }
 
-androidx_junit = { module = "androidx.test.ext:junit-ktx", version.ref = "androidx_junit" }
+androidx_junit = { module = "androidx.test.ext:junit-ktx", version.ref = "androidx_test_junit" }
+androidx_test_junit = { module = "androidx.test.ext:junit", version.ref = "androidx_test_junit" }
+androidx_test_espresso = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx_test_espresso" }
+androidx_test_uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidx_test_uiautomator" }
+androidx_benchmark_macro = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx_benchmark" }
 androidx_profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 test_juint = { module = "junit:junit", version.ref = "junit" }
 
@@ -67,17 +82,23 @@ kotlin_serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-j
 kotlin_immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlin_immutable" }
 kotlin_coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlin_coroutines" }
 
+ktor = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
+androidx_datastore = { module = "androidx.datastore:datastore", version.ref = "androidx_datastore" }
 colorata_animations = { module = "com.gitlab.colorata:animateaslifestyle", version.ref = "colorata_animations" }
 
-ktor = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
+# Build-logic (convention plugin) classpath
+gradle_plugin_android = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+gradle_plugin_kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+gradle_plugin_compose_compiler = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+
 [plugins]
-compose = { id = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose" }
-kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin_serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin_plugin_serialization" }
+kotlin_multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin_compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin_serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 serialization = { id = "serialization", version = "unspecified" }
 configuration = { id = "configuration", version = "unspecified" }
 android-app = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-androidx-safeargs = { id = "androidx.navigation.safeargs.kotlin", version.ref = "compose_navigation" }
-androidx-benchmark = { id = "androidx.benchmark", version.ref = "androidx_benchmark" }
-androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidx_benchmark"}
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidx_benchmark" }

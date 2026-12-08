@@ -174,7 +174,7 @@ fun FilteredWallpaperCards(
                             scaleY = it
                         }
                     }
-                    .animateItemPlacement()
+                    .animateItem()
                     .testTag("Wallpaper")) {
                     scope.launch {
                         selectedIndex = index

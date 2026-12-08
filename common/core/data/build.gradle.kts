@@ -10,6 +10,7 @@ configuration {
         +libs.compose.navigation
         +libs.kotlin.serialization
         +libs.compose.runtime
+        +libs.compose.material.icons
     }
 
     internal {

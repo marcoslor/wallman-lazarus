@@ -58,17 +58,16 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
-context(CoreModule)
+context(module: CoreModule)
 fun MaterialNavGraphBuilder.animationScreen() {
     continuousComposable(Destinations.AnimationScreen()) {
-        AnimationScreen()
+        AnimationScreen(module)
     }
 }
 
-context(CoreModule)
 @Composable
-fun AnimationScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { AnimationViewModel() }
+fun AnimationScreen(module: CoreModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.AnimationViewModel() }
     val state by viewModel.state.collectAsState()
     AnimationScreen(state, modifier)
 }

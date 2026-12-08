@@ -30,17 +30,16 @@ import com.colorata.wallman.wallpapers.ui.components.FilteredWallpaperCards
 import com.colorata.wallman.wallpapers.viewmodel.MainViewModel
 import kotlinx.collections.immutable.toImmutableList
 
-context(WallpapersModule)
+context(module: WallpapersModule)
 fun MaterialNavGraphBuilder.mainScreen() {
     flatComposable(Destinations.MainDestination()) {
-        FeaturedScreen()
+        FeaturedScreen(module)
     }
 }
 
-context(WallpapersModule)
 @Composable
-fun FeaturedScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { MainViewModel() }
+fun FeaturedScreen(module: WallpapersModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.MainViewModel() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     FeaturedScreen(state, modifier)
 }

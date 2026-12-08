@@ -12,10 +12,9 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test)
     "baselineProfile"(projects.app.baselineprofile)
 
-    debugImplementation(libs.compose.ui.tooling.manifest)
+    debugImplementation(libs.compose.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.test)
 
     moduleDependencies {
         +projects.shared

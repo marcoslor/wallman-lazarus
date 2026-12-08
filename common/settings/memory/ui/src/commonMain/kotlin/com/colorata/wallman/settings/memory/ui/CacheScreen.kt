@@ -39,17 +39,16 @@ import com.colorata.wallman.wallpapers.WallpaperPacks
 import com.colorata.wallman.wallpapers.WallpapersModule
 import com.colorata.wallman.wallpapers.sizeInMb
 
-context(WallpapersModule)
+context(module: WallpapersModule)
 fun MaterialNavGraphBuilder.cacheScreen() {
     continuousComposable(Destinations.MemoryDestination()) {
-        CacheScreen()
+        CacheScreen(module)
     }
 }
 
-context(WallpapersModule)
 @Composable
-fun CacheScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { CacheViewModel() }
+fun CacheScreen(module: WallpapersModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.CacheViewModel() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     CacheScreen(state, modifier)
 }

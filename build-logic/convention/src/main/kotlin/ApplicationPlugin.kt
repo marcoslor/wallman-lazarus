@@ -8,10 +8,12 @@ import org.gradle.kotlin.dsl.configure
 class ApplicationPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         with(project.pluginManager) {
+            // AGP 9 compiles Kotlin itself ("built-in Kotlin"); kotlin-android is not applied.
             apply("com.android.application")
-            apply("org.jetbrains.kotlin.android")
+            apply("org.jetbrains.kotlin.plugin.compose")
             apply("androidx.baselineprofile")
         }
+        project.setupComposeCompiler()
         project.configureApp {
             val config = project.projectConfiguration
             // Keep the Kotlin/Java namespace and app module R class stable: the manifest
@@ -58,13 +60,13 @@ class ApplicationPlugin : Plugin<Project> {
                     // failing at configuration time.
                     signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
                     proguardFiles(
-                        getDefaultProguardFile("proguard-android.txt"),
+                        getDefaultProguardFile("proguard-android-optimize.txt"),
                         "proguard-rules.pro"
                     )
                 }
-                getByName("nonMinifiedRelease") {
+                findByName("nonMinifiedRelease")?.apply {
                     proguardFiles(
-                        getDefaultProguardFile("proguard-android.txt"),
+                        getDefaultProguardFile("proguard-android-optimize.txt"),
                         "proguard-rules.pro"
                     )
                 }
@@ -72,10 +74,6 @@ class ApplicationPlugin : Plugin<Project> {
             buildFeatures {
                 compose = true
                 buildConfig = false
-            }
-            composeOptions {
-                kotlinCompilerExtensionVersion =
-                    project.libs.findVersion("compose_compiler").get().displayName
             }
             compileOptions {
                 sourceCompatibility = JavaVersion.VERSION_17

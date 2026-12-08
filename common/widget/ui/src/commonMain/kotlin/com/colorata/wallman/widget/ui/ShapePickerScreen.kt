@@ -46,17 +46,16 @@ import com.colorata.wallman.widget.api.ShapePickerDestination
 import com.colorata.wallman.widget.api.WidgetModule
 import com.colorata.wallman.widget.viewmodel.ShapePickerViewModel
 
-context(WidgetModule)
+context(module: WidgetModule)
 fun MaterialNavGraphBuilder.shapePickerScreen() {
     flatComposable(Destinations.ShapePickerDestination()) {
-        ShapePickerScreen()
+        ShapePickerScreen(module)
     }
 }
 
-context(WidgetModule)
 @Composable
-fun ShapePickerScreen(modifier: Modifier = Modifier) {
-    val viewModel = viewModel { ShapePickerViewModel() }
+fun ShapePickerScreen(module: WidgetModule, modifier: Modifier = Modifier) {
+    val viewModel = viewModel { module.ShapePickerViewModel() }
     val state by viewModel.state.collectAsState()
     ShapePickerScreen(state, modifier)
 }
