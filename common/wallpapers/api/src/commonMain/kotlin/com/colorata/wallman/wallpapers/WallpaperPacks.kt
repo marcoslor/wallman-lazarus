@@ -30,7 +30,7 @@ enum class WallpaperPacks(
         packageName = "com.google.pixel.livewallpaper.pulley",
         id = 0,
         checksum = 7274382,
-        sha256 = "f08fdf959017c1220331352265a38746c710572c049ebfc8434fdc145efc3e0c",
+        sha256 = "ac270cd589a10638884537d95c1f251084f10f07affd0418f733ea0efec16e50",
         previewRes = "p_pulley_preview",
         minSdk = 28,
         usesLocation = true
@@ -42,7 +42,7 @@ enum class WallpaperPacks(
         packageName = "com.breel.geswallpapers",
         id = 1,
         checksum = 84888052,
-        sha256 = "5f9c56e04d25e14fd2ba6e6dd7ba39df5b4d14d828d9d4587ea3fd76e14e34fa",
+        sha256 = "9a14bbd074bb062e021d11c722f5049b8b7c0e3efcce21c09e8e1118869ea913",
         previewRes = "p1_moab_preview",
         minSdk = 29,
         usesLocation = true
@@ -54,7 +54,7 @@ enum class WallpaperPacks(
         packageName = "com.breel.wallpapers",
         id = 2,
         checksum = 169453106,
-        sha256 = "309c2664c30efc8b6fea6eeb9ffb753289b7722d64a01f41e3ae2a5a2d203c51",
+        sha256 = "a141af9eac790c94dbbfc7f2eac4824003270946e7a0cc034ea289a2ab22e097",
         previewRes = "p2_honolulu_preview",
         minSdk = 30,
         usesLocation = true
@@ -66,7 +66,7 @@ enum class WallpaperPacks(
         packageName = "com.breel.wallpapers18",
         id = 3,
         checksum = 171504158,
-        sha256 = "3f9af274cf6fa3c368db08b8974d1f1876b58c54a71d7c8674319b31015b828a",
+        sha256 = "cf2e314207c07f40fc2c31cdb00bee55917227751aac03307403732889fbaeb7",
         previewRes = "p3_fiji_preview",
         minSdk = 30,
         usesLocation = true
@@ -77,8 +77,8 @@ enum class WallpaperPacks(
         url = "P4.apk",
         packageName = "com.breel.wallpapers19",
         id = 4,
-        checksum = 53452499,
-        sha256 = "094b88020b381fdc44ce3c03c6e50cd52bf57a8112f1164b951ef72187dc6728",
+        checksum = 53456595,
+        sha256 = "dd04f4c9f2a4f9fbd256ceff88bad202e6a95f36ad543d358546357de72212f2",
         previewRes = "p4_arabia_preview",
         minSdk = 30,
         usesLocation = true
@@ -90,7 +90,7 @@ enum class WallpaperPacks(
         packageName = "com.breel.wallpapers20a",
         id = 5,
         checksum = 11569068,
-        sha256 = "2bb54d41ceaed7f3276aad04650f138f1399df8e26258c3acd252abcc24ce3c0",
+        sha256 = "93285b6f57ae0e4c851583eb3b5743b209536f3a55c52e90fd599e69416b94c3",
         previewRes = "p4a_gradient_preview",
         minSdk = 30
     ),
@@ -101,7 +101,7 @@ enum class WallpaperPacks(
         packageName = "com.breel.wallpapers20",
         id = 6,
         checksum = 55675896,
-        sha256 = "cda9c5678fc65cced8037f41f526f730cab4c9240a3d117a020922950a856d6d",
+        sha256 = "679560196ed714d1b711135d759e95aa7882bd47e0f44a493a45f2a8d27f05c9",
         previewRes = "p5_stack_preview",
         minSdk = 30
     ),
@@ -113,7 +113,7 @@ enum class WallpaperPacks(
         packageServiceName = "com.google.pixel.wallpapers21",
         id = 7,
         checksum = 162908389,
-        sha256 = "29ea2de48912d27452f894aba63c1d26a97fc742ead69d9f3bb3ce0a44176008",
+        sha256 = "089751befdf40bf6269b5ff55603fb26a836a61f3a951159e3f47b27abc0cf18",
         previewRes = "p6_blooming_botanicals_v1_preview",
         minSdk = 28
     ),
@@ -125,7 +125,7 @@ enum class WallpaperPacks(
         packageServiceName = "com.google.pixel.wallpapers22.lightfieldflower",
         id = 8,
         checksum = 140638544,
-        sha256 = "435b809a8fd0c0d8f4f516c12def7051c1463ff5a5774e7af357e2ce88287021",
+        sha256 = "732935dae115717db83a73e64e671e4b98e6f876cef19503cc0d7b0d237ded16",
         previewRes = "p6_ext_boat_orchid",
         minSdk = 31
     ),
@@ -167,7 +167,7 @@ enum class WallpaperPacks(
         packageServiceName = "com.trzpro",
         id = 12,
         checksum = 17061568,
-        sha256 = "95204679e0f2e91d51e13b989b37524fcf98edeb9efbe03e18ae379ca10f2ced",
+        sha256 = "5131d6bda04cc0b2cb9bef242ce33a0fb6f91e1b64886f2a790e7dd8c8cdb824",
         previewRes = "pfold_licorice_preview",
         minSdk = 28
     ),
