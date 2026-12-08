@@ -1,29 +1,36 @@
 package com.colorata.wallman.widget.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -32,8 +39,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.colorata.wallman.core.data.Destinations
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
@@ -41,7 +51,8 @@ import com.colorata.wallman.core.data.Strings
 import com.colorata.wallman.core.data.flatComposable
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
-import com.colorata.wallman.core.ui.theme.spacing
+import com.colorata.wallman.core.ui.components.WallManTopAppBar
+import com.colorata.wallman.widget.api.ShapeConfiguration
 import com.colorata.wallman.widget.api.ShapePickerDestination
 import com.colorata.wallman.widget.api.WidgetModule
 import com.colorata.wallman.widget.viewmodel.ShapePickerViewModel
@@ -63,65 +74,122 @@ fun ShapePickerScreen(module: WidgetModule, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShapePickerScreen(state: ShapePickerViewModel.ScreenState, modifier: Modifier = Modifier) {
-    val selectedItem = remember(state.selectedShape) {
-        state.shapes.indexOfFirst { it == state.selectedShape }
-    }
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        modifier = modifier.fillMaxSize()
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            LargeTopAppBar(title = {
-                Text(text = rememberString(string = Strings.configureWidget))
-            }, colors = TopAppBarDefaults.largeTopAppBarColors())
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            WallManTopAppBar(
+                title = rememberString(Strings.configureWidget),
+                scrollBehavior = scrollBehavior
+            )
+        },
+        contentWindowInsets = WindowInsets(0)
+    ) { padding ->
+        val navBarsBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(152.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = padding.calculateTopPadding() + 8.dp,
+                bottom = navBarsBottom + 24.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .selectableGroup()
+        ) {
+            itemsIndexed(state.shapes, key = { _, shape -> shape.resId }) { _, shape ->
+                ShapeOption(
+                    shape = shape,
+                    selected = shape == state.selectedShape,
+                    onClick = { state.onEvent(ShapePickerViewModel.ScreenEvent.ClickOnShape(shape)) }
+                )
+            }
         }
-        itemsIndexed(state.shapes) { index, shape ->
-            Column(
-                Modifier
-                    .clip(RoundedCornerShape(MaterialTheme.spacing.large))
-                    .clickable {
-                        state.onEvent(ShapePickerViewModel.ScreenEvent.ClickOnShape(shape))
-                    }
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(160.dp)
-                        .aspectRatio(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = shape.resId),
-                        contentDescription = rememberString(
-                            string = shape.name
-                        ),
-                        modifier = Modifier
-                            .size(160.dp)
-                            .aspectRatio(1f),
-                        tint = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                    if (selectedItem == index) {
+    }
+}
+
+/**
+ * One widget shape: a tonal tile whose corners round further and whose fill switches to
+ * primaryContainer when selected (Expressive shape morph + spring motion), with a check badge.
+ */
+@Composable
+private fun ShapeOption(
+    shape: ShapeConfiguration,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val motion = MaterialTheme.motionScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val corner by animateDpAsState(
+        if (selected) 48.dp else 24.dp,
+        motion.defaultSpatialSpec(),
+        label = "corner"
+    )
+    val scale by animateFloatAsState(
+        if (pressed) 0.94f else 1f,
+        motion.fastSpatialSpec(),
+        label = "scale"
+    )
+    val name = rememberString(shape.name)
+    Surface(
+        shape = RoundedCornerShape(corner),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurface,
+        modifier = modifier
+            .fillMaxWidth()
+            .scale(scale)
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = androidx.compose.material3.ripple(),
+                role = Role.RadioButton,
+                onClick = onClick
+            )
+    ) {
+        Column(
+            Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(id = shape.resId),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().padding(6.dp),
+                    tint = if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant
+                )
+                if (selected) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        border = BorderStroke(4.dp, MaterialTheme.colorScheme.primaryContainer),
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                    ) {
                         Icon(
-                            imageVector = Icons.Default.Done,
-                            contentDescription = "Done",
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                                .padding(MaterialTheme.spacing.small)
-                                .align(
-                                    Alignment.BottomEnd
-                                ),
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.padding(10.dp).size(20.dp)
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-                Text(text = rememberString(string = shape.name))
             }
+            Text(
+                text = name,
+                style = if (selected) MaterialTheme.typography.titleSmallEmphasized
+                else MaterialTheme.typography.titleSmall,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

@@ -27,24 +27,26 @@ fun MaterialNavGraphBuilder.categoryDetailsScreen() {
 fun CategoryDetailsScreen(module: WallpapersModule, categoryIndex: Int, modifier: Modifier = Modifier) {
     val viewModel = viewModel { module.CategoryDetailsViewModel(categoryIndex) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    CategoryDetailsScreen(state, modifier)
+    CategoryDetailsScreen(state, onBack = { module.navigationController.pop() }, modifier)
 }
 
 @Composable
 private fun CategoryDetailsScreen(
     state: CategoryDetailsViewModel.CategoryDetailsScreenState,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     FilteredWallpaperCards(
         onClick = {
             state.onEvent(CategoryDetailsViewModel.CategoryDetailsScreenEvent.GoToWallpaper(it))
         },
-        rememberString(state.category.locale.name),
-        modifier,
+        name = rememberString(state.category.locale.name),
+        modifier = modifier,
         description = rememberString(state.category.locale.description),
         wallpapers = state.wallpapers,
         onRandomWallpaper = {
             state.onEvent(CategoryDetailsViewModel.CategoryDetailsScreenEvent.GoToRandomWallpaper)
-        }
+        },
+        onBack = onBack
     )
 }

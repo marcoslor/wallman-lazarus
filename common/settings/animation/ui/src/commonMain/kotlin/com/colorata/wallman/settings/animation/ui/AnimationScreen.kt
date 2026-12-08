@@ -1,19 +1,25 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.colorata.wallman.settings.animation.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,11 +27,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
-import com.colorata.animateaslifestyle.material3.isCompact
 import com.colorata.wallman.core.data.AnimationType
 import com.colorata.wallman.core.data.Destinations
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
@@ -38,23 +45,15 @@ import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.data.viewModel
 import com.colorata.wallman.core.ui.LightDarkPreview
 import com.colorata.wallman.core.ui.animation.animateVisibility
-import com.colorata.wallman.core.ui.components.PreviewContainer
-import com.colorata.wallman.core.ui.components.Text
-import com.colorata.wallman.core.ui.components.VerticalSelector
-import com.colorata.wallman.core.ui.list.VisibilityList
-import com.colorata.wallman.core.ui.list.animatedAtLaunch
-import com.colorata.wallman.core.ui.list.rememberVisibilityList
-import com.colorata.wallman.core.ui.modifiers.displayRotation
+import com.colorata.wallman.core.ui.components.SettingsScaffold
+import com.colorata.wallman.core.ui.components.settingsItemWidth
 import com.colorata.wallman.core.ui.theme.WallManPreviewTheme
 import com.colorata.wallman.core.ui.theme.emphasizedEnterExit
-import com.colorata.wallman.core.ui.theme.screenPadding
 import com.colorata.wallman.core.ui.theme.spacing
-import com.colorata.wallman.core.ui.util.LocalWindowSizeConfiguration
 import com.colorata.wallman.settings.animation.api.AnimationScreen
 import com.colorata.wallman.settings.animation.viewmodel.AnimationEvent
 import com.colorata.wallman.settings.animation.viewmodel.AnimationState
 import com.colorata.wallman.settings.animation.viewmodel.AnimationViewModel
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
@@ -69,99 +68,59 @@ fun MaterialNavGraphBuilder.animationScreen() {
 fun AnimationScreen(module: CoreModule, modifier: Modifier = Modifier) {
     val viewModel = viewModel { module.AnimationViewModel() }
     val state by viewModel.state.collectAsState()
-    AnimationScreen(state, modifier)
+    AnimationScreen(state, onBack = { module.navigationController.pop() }, modifier)
 }
 
+/**
+ * App motion setting: a live preview of the entrance transition above a connected button group
+ * (Slide / Scale / Fade). The choice is still stored in AppSettings.animationType.
+ */
 @Composable
-fun AnimationScreen(state: AnimationState, modifier: Modifier = Modifier) {
-    val screenSize = LocalWindowSizeConfiguration.current
-    val types = remember(state.availableTypes) {
-        state.availableTypes.map { stringForAnimationType(it) }.toImmutableList()
-    }
-    val selectedTypeIndex = remember(state.selectedAnimationType) {
-        state.availableTypes.indexOf(state.selectedAnimationType)
-    }
-    val onClick = { index: Int ->
-        state.onEvent(AnimationEvent.SelectAnimationType(state.availableTypes[index]))
-    }
-    val visible = rememberVisibilityList(2).animatedAtLaunch()
-    if (screenSize.isCompact()) {
-        CompactScreen(types, selectedTypeIndex, onClick, visible, modifier)
-    } else {
-        ExpandedScreen(types, selectedTypeIndex, onClick, visible, modifier)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CompactScreen(
-    types: ImmutableList<Polyglot>,
-    selectedTypeIndex: Int,
-    onClick: (Int) -> Unit,
-    visible: VisibilityList<*>,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(horizontal = MaterialTheme.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+fun AnimationScreen(state: AnimationState, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    SettingsScaffold(
+        title = rememberString(Strings.animations),
+        subtitle = rememberString(Strings.makeMotionYourOwn),
+        onBack = onBack,
+        modifier = modifier,
+        itemSpacing = MaterialTheme.spacing.large
     ) {
-        LargeTopAppBar(title = { Text(rememberString(Strings.animations)) })
-        AnimationPreview(
-            selectedTypeIndex,
-            Modifier
-                .animateVisibility(
-                    visible.visible[0],
-                    MaterialTheme.animation.emphasizedEnterExit()
-                )
-                .height(300.dp)
-        )
-        VerticalSelector(
-            values = types,
-            selected = selectedTypeIndex,
-            onClick = onClick,
-            Modifier.animateVisibility(
-                visible.visible[1],
-                MaterialTheme.animation.emphasizedEnterExit()
-            )
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ExpandedScreen(
-    types: ImmutableList<Polyglot>,
-    selectedTypeIndex: Int,
-    onClick: (Int) -> Unit,
-    visible: VisibilityList<*>,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier.padding(horizontal = MaterialTheme.spacing.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
-    ) {
-        LargeTopAppBar(title = { Text(rememberString(Strings.animations)) })
-        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
+        item {
             AnimationPreview(
-                selectedTypeIndex,
+                state.selectedAnimationType,
                 Modifier
-                    .animateVisibility(
-                        visible.visible[0],
-                        MaterialTheme.animation.emphasizedEnterExit()
-                    )
-                    .weight(1f)
-                    .fillMaxHeight()
+                    .settingsItemWidth()
+                    .fillMaxWidth()
+                    .height(280.dp)
             )
-            VerticalSelector(
-                types, selectedTypeIndex, onClick = onClick, Modifier
-                    .animateVisibility(
-                        visible.visible[0],
-                        MaterialTheme.animation.emphasizedEnterExit()
-                    )
-                    .weight(1f)
-            )
+        }
+        item {
+            Row(
+                Modifier
+                    .settingsItemWidth()
+                    .fillMaxWidth()
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                val types = state.availableTypes
+                types.forEachIndexed { index, type ->
+                    val checked = type == state.selectedAnimationType
+                    ToggleButton(
+                        checked = checked,
+                        onCheckedChange = { state.onEvent(AnimationEvent.SelectAnimationType(type)) },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            types.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp)
+                            .semantics { role = Role.RadioButton }
+                    ) {
+                        Text(rememberString(stringForAnimationType(type)))
+                    }
+                }
+            }
         }
     }
 }
@@ -175,23 +134,39 @@ fun stringForAnimationType(animationType: AnimationType): Polyglot {
 }
 
 @Composable
-private fun AnimationPreview(selectedTypeIndex: Int, modifier: Modifier = Modifier) {
+private fun AnimationPreview(type: AnimationType, modifier: Modifier = Modifier) {
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
             visible = !visible
-            delay(2000)
+            delay(1600)
         }
     }
-    PreviewContainer(selectedTypeIndex, modifier.zIndex(3f)) { rotationState ->
-        Box(
-            Modifier
-                .displayRotation(rotationState, layer = 1f)
-                .animateVisibility(visible, MaterialTheme.animation.emphasizedEnterExit())
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-                .size(100.dp)
-        )
+    val animation = MaterialTheme.animation.copy(animationType = type)
+    Surface(
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
+                listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny)
+                    .forEachIndexed { index, polygon ->
+                        val shape = polygon.toShape()
+                        val color = when (index) {
+                            0 -> MaterialTheme.colorScheme.primary
+                            1 -> MaterialTheme.colorScheme.tertiary
+                            else -> MaterialTheme.colorScheme.secondary
+                        }
+                        Box(
+                            Modifier
+                                .animateVisibility(visible, animation.emphasizedEnterExit())
+                                .size(80.dp)
+                                .background(color, shape)
+                        )
+                    }
+            }
+        }
     }
 }
 
@@ -204,6 +179,6 @@ private fun AnimationScreenPreview() {
             when (it) {
                 is AnimationEvent.SelectAnimationType -> selected = it.type
             }
-        })
+        }, onBack = {})
     }
 }
