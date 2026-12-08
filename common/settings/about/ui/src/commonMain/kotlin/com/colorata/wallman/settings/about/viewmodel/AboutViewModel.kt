@@ -49,7 +49,7 @@ class AboutViewModel(
     ) {
         onClickOnVersion()
     }, AboutItem(
-        Strings.developer,
+        Strings.originalApp,
         Strings.colorata,
         Icons.Default.Person
     ) {
@@ -59,13 +59,13 @@ class AboutViewModel(
         Strings.tapToOpen,
         Icons.Default.Code
     ) {
-        intentHandler.goToUrl("https://github.com/marcoslor/wallman")
+        intentHandler.goToUrl("https://github.com/marcoslor/wallman-lazarus")
     }, AboutItem(
         Strings.reportBug,
         Strings.requiresAccountInGithub,
         Icons.Default.BugReport
     ) {
-        intentHandler.goToUrl("https://github.com/marcoslor/wallman/issues")
+        intentHandler.goToUrl("https://github.com/marcoslor/wallman-lazarus/issues")
     },
         AboutItem(
             Strings.copyLogs,
