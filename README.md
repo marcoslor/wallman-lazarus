@@ -4,9 +4,9 @@
 
 <img src="https://github.com/Colorata/Assets/assets/79582543/f0baf3d4-c053-482e-8d21-66b5d5b489f7"/>
 
-# WallMan · Android 16 edition
+# WallMan Lazarus
 
-**The Pixel live wallpapers, alive again on Android 16 and Snapdragon.**
+**Back from the dead: the Pixel live wallpapers, alive again on Android 16 and Snapdragon.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 ![targetSdk 36](https://img.shields.io/badge/targetSdk-36%20(Android%2016)-3DDC84?logo=android&logoColor=white)
@@ -56,7 +56,7 @@ to install, crash or drain the battery. This fork fixes all of that:
 ## 📲 Install
 
 Download `WallMan` and the wallpaper packs from
-[**Releases**](https://github.com/marcoslor/wallman/releases). Built and tested on a
+[**Releases**](https://github.com/marcoslor/wallman-lazarus/releases). Built and tested on a
 Galaxy S25+ (Snapdragon 8 Elite, Android 16).
 
 ## 🏗️ Build
