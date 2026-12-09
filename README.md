@@ -26,24 +26,12 @@
 
 </div>
 
-## 🎨 The wallpapers lead
+## 🎨 Material You Expressive
 
-WallMan Lazarus is a fresh coat of paint on [**WallMan** by Colorata](https://gitlab.com/colorata/wallman),
-built with Material 3 Expressive.
-
-- **Colours come from the wallpaper.** Swipe the *Explore new* carousel and the whole app
-  recolours to match the wallpaper in front of you.
-- **Big poster type and full-bleed art.** Every wallpaper gets a large preview, its palette and
-  its variants.
-- **Snappy motion.** Screens slide and morph into place. Nothing fades in.
-- **An icon that follows your accent.** On Android 12 and later, the two poster cards take your
-  phone's colours.
+A fork of [**WallMan** by Colorata](https://gitlab.com/colorata/wallman), redesigned with
+[Material 3 Expressive](https://m3.material.io/).
 
 <div align="center">
-
-| Colour follows the wallpaper | Open a category | Wallpaper details |
-|:---:|:---:|:---:|
-| <img src="docs/readme/clip-recolour.webp" width="230" alt="The Explore carousel moving from Hematite to Selenite, and the app recolouring"> | <img src="docs/readme/clip-category.webp" width="230" alt="Opening the Appulse category"> | <img src="docs/readme/clip-details.webp" width="230" alt="Opening Selenite's details"> |
 
 <img src="docs/readme/screens.webp" width="100%" alt="Five screens: the wallpaper grid, the Appulse category, Selenite's actions, the More tab and About">
 

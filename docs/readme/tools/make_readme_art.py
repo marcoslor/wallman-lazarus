@@ -1,5 +1,5 @@
-"""Build README art: logo SVGs, fanned hero banners, a screenshot strip and framed clips."""
-import os, subprocess, sys, tempfile, glob
+"""Build README art: logo SVGs, fanned hero banners and a screenshot strip."""
+import os, sys
 from PIL import Image, ImageDraw, ImageFilter
 
 HI = "/Users/marcos/dev/wallman-apks/screenshots/expressive/hires"
@@ -102,20 +102,3 @@ for i, f in enumerate(frames):
     cv.alpha_composite(f, (i * step, 0))
 cv = cv.resize((W // S, fh // S), Image.LANCZOS)
 save_webp(cv, f"{OUT}/screens.webp", 86)
-
-# ---------- clips: framed animated webp ----------
-CLIPS = [("carousel-recolour-light", "clip-recolour"), ("open-category-dark", "clip-category"),
-         ("open-wallpaper-details-light", "clip-details")]
-for src, dst in CLIPS:
-    with tempfile.TemporaryDirectory() as td:
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{HI}/clips/{src}.mp4",
-                        "-vf", "fps=24,scale=720:-2:flags=lanczos", f"{td}/f%04d.png"], check=True)
-        fr = []
-        for p in sorted(glob.glob(f"{td}/f*.png")):
-            ph = phone(Image.open(p), 360)
-            fr.append(ph)
-        dur = [1000 // 24] * len(fr)
-        dur[0], dur[-1] = 700, 1300  # rest on the first and last frame before looping
-        fr[0].save(f"{OUT}/{dst}.webp", "WEBP", save_all=True, append_images=fr[1:], duration=dur,
-                   loop=0, quality=70, method=4)
-        print(dst, os.path.getsize(f"{OUT}/{dst}.webp") // 1024, "KB", len(fr), "frames", fr[0].size)
