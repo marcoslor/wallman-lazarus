@@ -942,6 +942,28 @@ val walls by createWallpapers {
     }
 
 
+    // Shipped in P2 and P3 but never listed by the original app. Its clouds and lightning come
+    // from the live weather feed the Android 16 port restored.
+    wallpaper {
+        parent = WallpaperPacks.P3
+        category = WallpaperCategory.Appulse
+
+        previewName = simplifiedLocaleOf("Marvelous Marble", "Голубой мрамор")
+        description = simplifiedLocaleOf(
+            "Inspired by Apollo 17's Blue Marble, view your location from space with real-time clouds and lightning data.",
+            "Обои по мотивам знаменитой фотографии, сделанной экипажем корабля \"Аполлон-17\". Смотрите, как выглядит из космоса место, где вы находитесь. Облака и молнии в режиме реального времени."
+        )
+        previewRes = "p3_earth_preview"
+
+        dynamicWallpaper {
+            serviceName = ".celestialBodies.wallpapers.EarthWallpaperService"
+        }
+        staticWallpaper {
+            remoteUrl = "p3_earth_preview"
+        }
+    }
+
+
     wallpaper {
         parent = WallpaperPacks.P3
         category = WallpaperCategory.Peaceful
