@@ -51,6 +51,25 @@ import com.colorata.wallman.core.ui.util.LocalWindowSizeConfiguration
 import com.colorata.wallman.ui.icons.Shuffle
 import com.colorata.wallman.wallpapers.WallpaperI
 import kotlinx.collections.immutable.ImmutableList
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import com.colorata.wallman.core.data.Polyglot
+import com.colorata.wallman.ui.icons.Bolt
+import com.colorata.wallman.ui.icons.Image
+import com.colorata.wallman.wallpapers.supportsDynamicWallpapers
+import kotlinx.collections.immutable.toImmutableList
 
 /**
  * Masonry rhythm for the gallery: cards alternate between tall (close to a phone's proportions)
@@ -80,7 +99,13 @@ fun FilteredWallpaperCards(
     onRandomWallpaper: () -> Unit,
     onBack: (() -> Unit)? = null,
     sectionTitle: String? = null,
+    typeFilter: Boolean = false,
 ) {
+    var filter by rememberSaveable { mutableStateOf(WallpaperTypeFilter.All) }
+    val shownWallpapers = remember(wallpapers, filter) {
+        if (filter == WallpaperTypeFilter.All) wallpapers
+        else wallpapers.filter { filter.matches(it) }.toImmutableList()
+    }
     val windowSize = LocalWindowSizeConfiguration.current
     val columns = remember(windowSize) {
         when (windowSize.widthSizeClass) {
@@ -147,11 +172,16 @@ fun FilteredWallpaperCards(
                 }
                 if (sectionTitle != null) {
                     item(span = StaggeredGridItemSpan.FullLine, contentType = "section") {
-                        SectionHeading(sectionTitle, wallpapers.size)
+                        SectionHeading(sectionTitle, shownWallpapers.size)
+                    }
+                }
+                if (typeFilter) {
+                    item(span = StaggeredGridItemSpan.FullLine, contentType = "filter") {
+                        TypeFilter(filter, onSelect = { filter = it })
                     }
                 }
                 itemsIndexed(
-                    wallpapers,
+                    shownWallpapers,
                     key = { _, it -> it.hashCode() },
                     contentType = { _, _ -> "wallpaper" }
                 ) { index, wallpaper ->
@@ -173,6 +203,62 @@ fun FilteredWallpaperCards(
                         .windowInsetsTopHeight(WindowInsets.statusBars)
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
                 )
+            }
+        }
+    }
+}
+
+/** Explore's type filter: every wallpaper, only the ones that move, or only still images. */
+enum class WallpaperTypeFilter(val label: Polyglot, val icon: ImageVector?) {
+    All(Strings.all, null),
+    Live(Strings.live, Icons.Default.Bolt),
+    Static(Strings.static, Icons.Default.Image);
+
+    fun matches(wallpaper: WallpaperI) = when (this) {
+        All -> true
+        Live -> wallpaper.supportsDynamicWallpapers()
+        Static -> !wallpaper.supportsDynamicWallpapers()
+    }
+}
+
+/** Connected button group (single selection), the same shape language as Dynamic / Static. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TypeFilter(
+    selected: WallpaperTypeFilter,
+    onSelect: (WallpaperTypeFilter) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val description = rememberString(Strings.filterWallpapers)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .selectableGroup()
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+    ) {
+        val types = WallpaperTypeFilter.entries
+        types.forEachIndexed { index, type ->
+            val checked = type == selected
+            ToggleButton(
+                checked = checked,
+                onCheckedChange = { if (!checked) onSelect(type) },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    types.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .testTag("Filter${type.name}")
+                    .semantics { role = Role.RadioButton }
+            ) {
+                if (type.icon != null) {
+                    Icon(type.icon, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                }
+                Text(rememberString(type.label), style = MaterialTheme.typography.labelLargeEmphasized)
             }
         }
     }

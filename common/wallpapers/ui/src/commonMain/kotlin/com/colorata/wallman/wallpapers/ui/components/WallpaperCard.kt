@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +49,8 @@ import com.colorata.wallman.wallpapers.countIcon
 import com.colorata.wallman.wallpapers.firstPreviewRes
 import com.colorata.wallman.wallpapers.maxWallpaperCount
 import com.colorata.wallman.wallpapers.shortName
+import com.colorata.wallman.wallpapers.supportsDynamicWallpapers
+import com.colorata.wallman.ui.icons.Bolt
 import com.colorata.wallman.wallpapers.walls
 
 /**
@@ -74,6 +78,8 @@ fun WallpaperCard(
     val name = rememberString(string = remember(wallpaper) { wallpaper.shortName() })
     val count = remember(wallpaper) { wallpaper.maxWallpaperCount() }
     val countLabel = if (count > 1) rememberString(Strings.wallpaperCount, count) else null
+    val live = remember(wallpaper) { wallpaper.supportsDynamicWallpapers() }
+    val liveLabel = if (live) rememberString(Strings.live) else null
     Column(
         modifier
             .graphicsLayer {
@@ -87,7 +93,7 @@ fun WallpaperCard(
                 onClick = onClick
             )
             .semantics(mergeDescendants = true) {
-                contentDescription = listOfNotNull(name, countLabel).joinToString(", ")
+                contentDescription = listOfNotNull(name, liveLabel, countLabel).joinToString(", ")
             },
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
     ) {
@@ -112,6 +118,14 @@ fun WallpaperCard(
                     options, Modifier
                         .padding(MaterialTheme.spacing.medium)
                         .align(Alignment.TopStart)
+                )
+            }
+            if (liveLabel != null) {
+                LiveTag(
+                    liveLabel,
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(MaterialTheme.spacing.medium)
                 )
             }
             val countIcon = remember(wallpaper) { wallpaper.countIcon() }
@@ -140,6 +154,31 @@ fun WallpaperCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MaterialTheme.spacing.extraSmall)
+        )
+    }
+}
+
+/** "Live" pill on wallpapers that move: the bolt the Dynamic toggle uses, plus the word. */
+@Composable
+fun LiveTag(label: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            Icons.Default.Bolt,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMediumEmphasized,
+            color = MaterialTheme.colorScheme.onSecondaryContainer
         )
     }
 }

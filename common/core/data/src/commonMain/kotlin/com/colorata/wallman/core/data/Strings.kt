@@ -16,6 +16,10 @@ object Strings {
     val dynamicUnavailable =
         simplifiedLocaleOf("Dynamic (Not available)", "Динамические (Недоступно)")
     val static = simplifiedLocaleOf("Static", "Статические")
+    val live = simplifiedLocaleOf("Live", "Живые")
+    val all = simplifiedLocaleOf("All", "Все")
+    val filterWallpapers = simplifiedLocaleOf("Filter wallpapers", "Фильтр обоев")
+    val holdToPlay = simplifiedLocaleOf("Touch and hold to play", "Нажмите и удерживайте для воспроизведения")
     val main = simplifiedLocaleOf("Main", "Главная")
     val explore = simplifiedLocaleOf("Explore", "Познавайте")
     val features = simplifiedLocaleOf("Features", "Функции")

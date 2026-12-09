@@ -82,6 +82,7 @@ private fun FeaturedScreen(state: MainViewModel.MainScreenState, modifier: Modif
                 )
             },
             sectionTitle = rememberString(Strings.allWallpapers),
+            typeFilter = true,
             wallpapers = state.wallpapers,
             onRandomWallpaper = {
                 state.onEvent(MainViewModel.MainScreenEvent.RandomWallpaper)
