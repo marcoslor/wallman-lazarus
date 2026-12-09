@@ -18,8 +18,7 @@ output.json
 
 # IntelliJ
 *.iml
-.idea/*
-!.idea/runConfigurations/
+.idea/
 misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
