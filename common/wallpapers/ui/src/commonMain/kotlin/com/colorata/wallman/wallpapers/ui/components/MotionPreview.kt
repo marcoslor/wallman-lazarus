@@ -9,6 +9,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
@@ -51,34 +52,61 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * A screen recording of a live wallpaper running on a phone, hosted next to the packs. [stillMs]
- * is the frame that best matches the wallpaper's still image, so the two can hand over to each
- * other without a visible jump.
+ * A recording of a live wallpaper running on a phone, hosted next to the packs: its start
+ * animation (up to [introMs], played once) followed by a seamless loop (up to [durationMs]).
+ * [stillMs], inside the loop, is the frame that best matches the wallpaper's still image, so the
+ * two can hand over to each other without a visible jump.
  */
 @Immutable
-data class MotionClip(val url: String, val stillMs: Long, val durationMs: Long)
+data class MotionClip(val url: String, val introMs: Long, val stillMs: Long, val durationMs: Long) {
+    val loopMs get() = durationMs - introMs
+}
 
-/** Clips listed in the bundled `previews/motion.json`, keyed by the live wallpaper's preview. */
+/**
+ * Clips listed in the bundled `previews/motion.json`, keyed by the live wallpaper's preview. Live
+ * wallpapers that follow the system's dark theme also have a night recording, and a night shot of
+ * its resting frame bundled as `<previewRes>_night`, which the dark theme shows instead.
+ */
 internal object MotionClips {
+    private class Recordings(val day: MotionClip, val night: MotionClip?)
+
     @Volatile
-    private var clips: Map<String, MotionClip>? = null
+    private var clips: Map<String, Recordings>? = null
 
-    fun get(context: Context, previewRes: String): MotionClip? = all(context)[previewRes]
+    fun get(context: Context, previewRes: String, dark: Boolean): MotionClip? =
+        all(context)[previewRes]?.let { if (dark) it.night ?: it.day else it.day }
 
-    private fun all(context: Context): Map<String, MotionClip> = clips ?: synchronized(this) {
+    fun hasNight(context: Context, previewRes: String): Boolean = all(context)[previewRes]?.night != null
+
+    private fun all(context: Context): Map<String, Recordings> = clips ?: synchronized(this) {
         clips ?: runCatching {
             val json = JSONObject(context.assets.open("previews/motion.json").bufferedReader().use { it.readText() })
             val base = json.getString("base")
             val entries = json.getJSONObject("clips")
+            fun JSONObject.clip(key: String) = MotionClip(
+                url = base + optString("file", "$key.mp4"),
+                introMs = optLong("intro", 0),
+                stillMs = getLong("still"),
+                durationMs = getLong("duration")
+            )
             entries.keys().asSequence().associateWith { key ->
                 val clip = entries.getJSONObject(key)
-                MotionClip(
-                    url = base + clip.optString("file", "$key.mp4"),
-                    stillMs = clip.getLong("still"),
-                    durationMs = clip.getLong("duration")
-                )
+                Recordings(clip.clip(key), clip.optJSONObject("night")?.clip(key))
             }
         }.getOrDefault(emptyMap()).also { clips = it }
+    }
+}
+
+/**
+ * The picture to show for the live wallpaper behind [previewRes]: its night shot under the dark
+ * theme when it has one, so the picture matches the clip [MotionClips] plays.
+ */
+@Composable
+internal fun livePreviewRes(previewRes: String): String {
+    val context = LocalContext.current
+    val dark = isSystemInDarkTheme()
+    return remember(previewRes, dark) {
+        if (dark && MotionClips.hasNight(context, previewRes)) "${previewRes}_night" else previewRes
     }
 }
 
@@ -106,6 +134,17 @@ private object MotionCache {
             .setUpstreamDataSourceFactory(upstream)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
     }
+}
+
+/** Position in the whole clip (start animation + loop), whichever cut is playing. */
+private fun Player.clipPosition(clip: MotionClip): Long =
+    if (mediaItemCount > 1 && currentMediaItemIndex == 0) currentPosition
+    else clip.introMs + currentPosition
+
+/** Seeks to a position in the whole clip. */
+private fun Player.seekToClip(clip: MotionClip, positionMs: Long) {
+    if (mediaItemCount > 1 && positionMs < clip.introMs) seekTo(0, positionMs)
+    else seekTo(mediaItemCount - 1, positionMs - clip.introMs)
 }
 
 /** Emphasized easing: the scrub leaves quickly and lands softly on the still frame. */
@@ -149,9 +188,16 @@ internal fun MotionPreview(
             .build()
             .apply {
                 volume = 0f
-                repeatMode = Player.REPEAT_MODE_ONE
-                setMediaItem(MediaItem.fromUri(clip.url))
-                seekTo(clip.stillMs)
+                // The start animation once, then the loop on repeat: two cuts of the same file.
+                // Both cuts meet on a keyframe, so the hand-over is gapless.
+                val intro = MediaItem.Builder().setUri(clip.url).setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder().setEndPositionMs(clip.introMs).build()
+                ).build()
+                val loop = MediaItem.Builder().setUri(clip.url).setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder().setStartPositionMs(clip.introMs).build()
+                ).build()
+                setMediaItems(if (clip.introMs > 0) listOf(intro, loop) else listOf(loop))
+                if (!live) seekToClip(clip, clip.stillMs)
                 prepare()
             }
     }
@@ -160,6 +206,12 @@ internal fun MotionPreview(
         val listener = object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 frameReady = true
+            }
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                player.repeatMode =
+                    if (player.currentMediaItemIndex == player.mediaItemCount - 1) Player.REPEAT_MODE_ONE
+                    else Player.REPEAT_MODE_OFF
             }
         }
         player.addListener(listener)
@@ -177,31 +229,47 @@ internal fun MotionPreview(
         if (!frameReady) return@LaunchedEffect
         if (wantsMotion) {
             player.isScrubbingModeEnabled = false
-            // The clip is parked on the still frame: reveal it, then let it wake up.
-            player.setPlaybackSpeed(0.1f)
-            player.play()
-            stillAlpha.animateTo(0f, tween(160))
-            animate(0.1f, 1f, animationSpec = tween(900, easing = WakeEasing)) { speed, _ ->
-                player.setPlaybackSpeed(speed)
+            if (player.clipPosition(clip) < clip.introMs) {
+                // Opening on Dynamic: the wallpaper's own start animation, at its own pace.
+                player.setPlaybackSpeed(1f)
+                player.play()
+                stillAlpha.animateTo(0f, tween(240))
+            } else {
+                // Parked on the still frame: reveal it, then let it wake up.
+                player.setPlaybackSpeed(0.1f)
+                player.play()
+                stillAlpha.animateTo(0f, tween(160))
+                animate(0.1f, 1f, animationSpec = tween(900, easing = WakeEasing)) { speed, _ ->
+                    player.setPlaybackSpeed(speed)
+                }
             }
         } else {
             player.pause()
-            val duration = max(player.duration.takeIf { it > 0 } ?: clip.durationMs, 1L)
-            val from = player.currentPosition
-            // Shortest way round the loop: rewind or advance. The clips loop seamlessly, so
-            // crossing the seam doesn't show.
-            var delta = (clip.stillMs - from) % duration
-            if (delta > duration / 2) delta -= duration
-            if (delta < -duration / 2) delta += duration
+            val loop = max(clip.loopMs, 1L)
+            val from = player.clipPosition(clip)
+            // From the start animation, advance into the loop. Inside the loop, take the
+            // shortest way round: rewind or advance. The loop is seamless, so crossing its seam
+            // doesn't show.
+            var delta = clip.stillMs - from
+            if (from >= clip.introMs) {
+                delta %= loop
+                if (delta > loop / 2) delta -= loop
+                if (delta < -loop / 2) delta += loop
+            }
             if (abs(delta) > 40 && stillAlpha.value < 1f) {
                 player.isScrubbingModeEnabled = true
                 val scrubMs = (abs(delta) / 5).toInt().coerceIn(260, 900)
                 animate(0f, 1f, animationSpec = tween(scrubMs, easing = ScrubEasing)) { f, _ ->
-                    player.seekTo(Math.floorMod(from + (delta * f).roundToInt(), duration))
+                    val target = from + (delta * f).roundToInt()
+                    player.seekToClip(
+                        clip,
+                        if (target < clip.introMs) target
+                        else clip.introMs + Math.floorMod(target - clip.introMs, loop)
+                    )
                 }
                 player.isScrubbingModeEnabled = false
             }
-            player.seekTo(clip.stillMs)
+            player.seekToClip(clip, clip.stillMs)
             stillAlpha.animateTo(1f, tween(240))
         }
     }

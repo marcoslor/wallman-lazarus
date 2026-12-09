@@ -11,6 +11,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,6 +86,7 @@ import com.colorata.wallman.wallpapers.WallpapersModule
 import com.colorata.wallman.wallpapers.canBe
 import com.colorata.wallman.wallpapers.supportsDynamicWallpapers
 import com.colorata.wallman.wallpapers.ui.components.MotionClips
+import com.colorata.wallman.wallpapers.ui.components.livePreviewRes
 import com.colorata.wallman.wallpapers.ui.components.DescriptionAndActions
 import com.colorata.wallman.wallpapers.ui.components.PreviewImage
 import com.colorata.wallman.wallpapers.viewmodel.WallpaperDetailsViewModel
@@ -123,7 +125,12 @@ private fun WallpaperDetailsScreen(
     val scrollState = rememberScrollState()
     val windowSize = LocalWindowSizeConfiguration.current
 
-    WallManContentTheme(state.selectedWallpaper.previewRes) {
+    val live = state.selectedWallpaperType == WallpaperI.SelectedWallpaperType.Dynamic
+    // A live wallpaper that follows the dark theme shows its night shot while it is the one selected.
+    val poster = if (live) livePreviewRes(state.selectedWallpaper.previewRes) else state.selectedWallpaper.previewRes
+    val dark = isSystemInDarkTheme()
+
+    WallManContentTheme(poster) {
         if (state.showPermissionRequest) {
             PermissionRequestDialog(
                 onDismiss = { state.onEvent(WallpaperDetailsScreenEvent.DismissPermissionRequest) },
@@ -140,13 +147,12 @@ private fun WallpaperDetailsScreen(
         // The live wallpaper behind the selected picture (the static variant of a live wallpaper
         // shares its preview), and its recording if there is one.
         val context = LocalContext.current
-        val motion = remember(state.wallpaper, state.selectedWallpaper) {
+        val motion = remember(state.wallpaper, state.selectedWallpaper, dark) {
             state.wallpaper.dynamicWallpapers
                 .firstOrNull { it.canBe(state.selectedWallpaper) }
                 ?.takeIf { state.wallpaper.supportsDynamicWallpapers() }
-                ?.let { MotionClips.get(context, it.previewRes) }
+                ?.let { MotionClips.get(context, it.previewRes, dark) }
         }
-        val live = state.selectedWallpaperType == WallpaperI.SelectedWallpaperType.Dynamic
 
         Box(
             modifier
@@ -167,7 +173,7 @@ private fun WallpaperDetailsScreen(
                             .padding(top = MaterialTheme.spacing.small)
                     ) {
                         PreviewImage(
-                            resource = state.selectedWallpaper.previewRes,
+                            resource = poster,
                             contentDescription = heroDescription,
                             motion = motion,
                             live = live,
@@ -195,7 +201,7 @@ private fun WallpaperDetailsScreen(
                             .padding(MaterialTheme.spacing.large)
                     ) {
                         PreviewImage(
-                            resource = state.selectedWallpaper.previewRes,
+                            resource = poster,
                             contentDescription = heroDescription,
                             motion = motion,
                             live = live,

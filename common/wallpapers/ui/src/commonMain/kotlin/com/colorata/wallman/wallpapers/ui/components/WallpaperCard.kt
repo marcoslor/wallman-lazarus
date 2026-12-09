@@ -107,7 +107,7 @@ fun WallpaperCard(
                 .indication(interactionSource, ripple())
         ) {
             Image(
-                bitmap = bitmapAsset(remember(wallpaper) { wallpaper.firstPreviewRes() }),
+                bitmap = bitmapAsset(livePreviewRes(remember(wallpaper) { wallpaper.firstPreviewRes() })),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop

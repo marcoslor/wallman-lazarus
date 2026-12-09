@@ -1,4 +1,475 @@
 {
-  "base": "https://github.com/marcoslor/WallManAssets/releases/download/previews-v1/",
-  "clips": {}
+ "base": "https://github.com/marcoslor/WallManAssets/releases/download/previews-v1/",
+ "clips": {
+  "p1_earth_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p1_half_dome_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9400
+  },
+  "p1_kent_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p1_moab_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5100
+  },
+  "p1_pantheon_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p1_sunset_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9600
+  },
+  "p1_togo_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p1_whitehaven_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p2_canyons_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 6400
+  },
+  "p2_canyons_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p2_canyons_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5100
+  },
+  "p2_canyons_v4_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5100
+  },
+  "p2_canyons_v5_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p2_canyons_v6_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5200
+  },
+  "p2_earth_orbit_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p2_honolulu_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p2_imprint_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 7500
+  },
+  "p2_imprint_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 6900
+  },
+  "p2_imprint_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 6900
+  },
+  "p2_imprint_v4_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8800
+  },
+  "p2_imprint_v5_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8300
+  },
+  "p2_imprint_v6_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8000
+  },
+  "p2_lagos_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 7900
+  },
+  "p2_mars_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p2_monument_valley_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9400
+  },
+  "p2_uyuni_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9400
+  },
+  "p2_vesuvius_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8400
+  },
+  "p2_windy1": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9300
+  },
+  "p2_windy2": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5100
+  },
+  "p2_windy3": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9500
+  },
+  "p2_windy4": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 7900
+  },
+  "p2_windy5": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5900
+  },
+  "p2_windy6": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8900
+  },
+  "p3_cities_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p3_cities_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 6900
+  },
+  "p3_delight_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5900
+  },
+  "p3_delight_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p3_delight_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p3_earth_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p3_fiji_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 7900
+  },
+  "p3_mexico_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8800
+  },
+  "p3_miniman_viz_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p3_miniman_viz_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p3_miniman_viz_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5900
+  },
+  "p3_moon_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 6900
+  },
+  "p3_pluto_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p3_sound_viz_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p3_sound_viz_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p3_sound_viz_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p3_surf_and_turf_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p3_surf_and_turf_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p3_surf_and_turf_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p3_switzerland_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9200
+  },
+  "p3_tactile_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8900
+  },
+  "p3_tactile_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p3_tactile_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5300
+  },
+  "p3_tactile_v4_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p3_tactile_v5_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9900
+  },
+  "p3_tactile_v6_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p3_utah_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p4_arabia_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10100
+  },
+  "p4_compass_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p4_compass_preview_night.mp4",
+    "intro": 5000,
+    "still": 5400
+   },
+   "still": 5400
+  },
+  "p4_doodle_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p4_doodle_preview_night.mp4",
+    "intro": 5000,
+    "still": 8500
+   },
+   "still": 8500
+  },
+  "p4_garden_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p4_garden_v1_preview_night.mp4",
+    "intro": 5000,
+    "still": 10100
+   },
+   "still": 10100
+  },
+  "p4_garden_v2_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p4_garden_v2_preview_night.mp4",
+    "intro": 5000,
+    "still": 9100
+   },
+   "still": 9100
+  },
+  "p4_garden_v3_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p4_garden_v3_preview_night.mp4",
+    "intro": 5000,
+    "still": 7900
+   },
+   "still": 7900
+  },
+  "p4_sights_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p4_sights_preview_night.mp4",
+    "intro": 5000,
+    "still": 5300
+   },
+   "still": 5300
+  },
+  "p4_switzerland_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 7900
+  },
+  "p4_uluru_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 8400
+  },
+  "p4a_gradient_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 10000
+  },
+  "p5_converyor_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p5_converyor_preview_night.mp4",
+    "intro": 5000,
+    "still": 5200
+   },
+   "still": 5200
+  },
+  "p5_stack_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p5_stack_preview_night.mp4",
+    "intro": 5000,
+    "still": 5400
+   },
+   "still": 5400
+  },
+  "p5_sundial_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p5_sundial_preview_night.mp4",
+    "intro": 5000,
+    "still": 7800
+   },
+   "still": 7800
+  },
+  "p6_blooming_botanicals_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "p6_blooms_v1_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 9400
+  },
+  "p6_ext_boat_orchid": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5600
+  },
+  "p6_ext_flamingo_flower_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5900
+  },
+  "p6_ext_maki_dahlia_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p6_ext_persian_buttercup_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5400
+  },
+  "p_pulley_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "night": {
+    "duration": 11000,
+    "file": "p_pulley_preview_night.mp4",
+    "intro": 5000,
+    "still": 6300
+   },
+   "still": 6300
+  },
+  "pfold_licorice_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5000
+  },
+  "pfold_porcelain_preview": {
+   "duration": 11000,
+   "intro": 5000,
+   "still": 5300
+  }
+ }
 }

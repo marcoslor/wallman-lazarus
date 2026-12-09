@@ -101,7 +101,7 @@ fun FeaturedWallpapersCarousel(
                 .testTag("Wallpaper")
         ) {
             Image(
-                bitmap = fullBitmapAsset(remember(wallpaper) { wallpaper.firstPreviewRes() }),
+                bitmap = fullBitmapAsset(livePreviewRes(remember(wallpaper) { wallpaper.firstPreviewRes() })),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop

@@ -108,6 +108,7 @@ internal fun DescriptionAndActions(
             selectedWallpaper = state.selectedWallpaper,
             onClick = { state.onEvent(WallpaperDetailsScreenEvent.SelectBaseWallpaper(it)) },
             disableNotSelected = state.selectorsDisabled,
+            live = state.selectedWallpaperType == WallpaperI.SelectedWallpaperType.Dynamic,
         )
     }
 }
@@ -228,7 +229,8 @@ private fun Variants(
     selectedWallpaper: BaseWallpaper,
     onClick: (updatedWallpaper: BaseWallpaper) -> Unit,
     modifier: Modifier = Modifier,
-    disableNotSelected: Boolean = false
+    disableNotSelected: Boolean = false,
+    live: Boolean = false,
 ) {
     val motion = MaterialTheme.motionScheme
     Column(modifier, verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
@@ -255,7 +257,7 @@ private fun Variants(
                 )
                 val name = rememberString(variant.previewName)
                 Image(
-                    bitmap = bitmapAsset(variant.previewRes),
+                    bitmap = bitmapAsset(if (live) livePreviewRes(variant.previewRes) else variant.previewRes),
                     contentDescription = null,
                     modifier = Modifier
                         .weight(weight)

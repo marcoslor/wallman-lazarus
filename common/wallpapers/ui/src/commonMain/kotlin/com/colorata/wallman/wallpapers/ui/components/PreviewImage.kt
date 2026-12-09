@@ -1,5 +1,7 @@
 package com.colorata.wallman.wallpapers.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,6 +38,8 @@ private val PosterShape = RoundedCornerShape(40.dp)
  *
  * With a [motion] clip, the poster is a Live Photo of the wallpaper (see [MotionPreview]): it
  * moves while [live] is set, otherwise it rests on the still and plays while touched and held.
+ * Its still cross-fades when [resource] changes, as it does between a night shot and the static
+ * picture.
  */
 @Composable
 internal fun PreviewImage(
@@ -69,14 +73,15 @@ internal fun PreviewImage(
                 aspectRatio = bitmap.width.toFloat() / bitmap.height,
                 modifier = Modifier.fillMaxSize()
             ) { alpha ->
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { this.alpha = alpha() },
-                    contentScale = ContentScale.Crop
-                )
+                // The still changes between the static picture and a night shot with Dynamic/Static.
+                Crossfade(bitmap, Modifier.graphicsLayer { this.alpha = alpha() }, tween(240), "Still") {
+                    Image(
+                        bitmap = it,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
             if (!live) {
                 val hint = rememberString(Strings.holdToPlay)

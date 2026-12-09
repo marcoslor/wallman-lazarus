@@ -6,6 +6,9 @@ Every `previewRes` named in the wallpaper catalog (Wallpaper.kt, WallpaperPacks.
   previews/thumb/<name>.webp  short side 540 px: gallery cards, variant picker, palette extraction
   previews/full/<name>.webp   short side 1080 px: details poster and featured carousel
 
+`<name>_night.webp` files are night shots of live wallpapers written by make_motion_clips.py;
+they are left alone.
+
 Usage: python3 docs/tools/make_preview_assets.py /path/to/WallManAssets
 """
 import os
@@ -52,7 +55,7 @@ def main(assets: Path):
     for tier in TIERS:
         (OUT / tier).mkdir(parents=True, exist_ok=True)
         for old in (OUT / tier).glob("*.webp"):
-            if old.stem not in names:
+            if old.stem.removesuffix("_night") not in names:
                 old.unlink()
     for name in names:
         image = Image.open(sources[SOURCE_ALIASES.get(name, name)]).convert("RGB")
