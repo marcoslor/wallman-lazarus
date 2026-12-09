@@ -37,7 +37,6 @@ def catalog_names():
         # staticWallpaper("name") / lightDarkStaticWallpaper("name") use the name as preview.
         for light_dark, name in re.findall(r'(lightDark)?[sS]taticWallpaper\("([^"]+)"', src):
             names |= {name + "_light", name + "_dark"} if light_dark else {name}
-    names.discard("p7a_realr_light_preview")  # DSL default, never shown
     return names
 
 
