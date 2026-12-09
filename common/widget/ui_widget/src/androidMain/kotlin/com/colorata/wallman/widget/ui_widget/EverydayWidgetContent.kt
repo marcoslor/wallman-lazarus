@@ -1,7 +1,7 @@
 package com.colorata.wallman.widget.ui_widget
 
 import android.content.Context
-import android.graphics.BitmapFactory
+import com.colorata.wallman.core.data.decodePreviewAsset
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -66,14 +66,10 @@ class EverydayWidgetContent(
                 GlanceModifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
+                // Half of the small preview: widget bitmaps travel through RemoteViews, which caps
+                // their memory.
                 val bitmap = remember(currentWallpaper.previewRes) {
-                    val fullPath =
-                        context.assets.list("")
-                            ?.first { currentWallpaper.previewRes in it.split(".", "/") }
-                            ?: error("Asset not found")
-
-                    context.assets.open(fullPath)
-                        .use { BitmapFactory.decodeStream(it) }
+                    context.decodePreviewAsset(currentWallpaper.previewRes, sampleSize = 2)
                         .asImageBitmap()
                 }
                 val shapedBitmap = rememberShapedImageBitmap(

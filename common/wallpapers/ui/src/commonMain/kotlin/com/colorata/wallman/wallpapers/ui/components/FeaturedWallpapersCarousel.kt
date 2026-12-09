@@ -38,7 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.colorata.wallman.core.data.bitmapAsset
+import com.colorata.wallman.core.data.fullBitmapAsset
 import com.colorata.wallman.core.data.rememberString
 import com.colorata.wallman.core.ui.LightDarkPreview
 import com.colorata.wallman.core.ui.theme.WallManPreviewTheme
@@ -101,7 +101,7 @@ fun FeaturedWallpapersCarousel(
                 .testTag("Wallpaper")
         ) {
             Image(
-                bitmap = bitmapAsset(remember(wallpaper) { wallpaper.firstPreviewRes() }),
+                bitmap = fullBitmapAsset(remember(wallpaper) { wallpaper.firstPreviewRes() }),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
