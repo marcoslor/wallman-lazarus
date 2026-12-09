@@ -1,5 +1,7 @@
 package com.colorata.wallman.core.data
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -81,7 +83,12 @@ fun NavigationDestinationScope.parameter(): NavigationDestinationScope = this
  * - Opening a child screen is a push along the X axis on the Expressive spatial spring: the new
  *   screen slides in over the previous one, which drifts a quarter of the way out.
  * - Going back reverses the push and scales the leaving screen down slightly. Navigation Compose
- *   seeks pop transitions with the predictive back gesture, so the scale tracks the finger.
+ *   seeks pop transitions with the predictive back gesture: it maps the gesture's progress to a
+ *   fraction of the animation's *time*. A spring covers most of its distance in the first
+ *   fraction of its time, so with springs the screen ran far ahead of the finger (about 60% of
+ *   the way at a 20% swipe) and overshot at the end. Pop transitions therefore use a linear tween:
+ *   the system already eases the gesture's progress, so the screens track the finger exactly, and
+ *   a tapped Back plays the same short slide.
  *
  * Every destination draws an opaque surface, so overlapping slides never show through.
  */
@@ -92,12 +99,15 @@ private fun MaterialNavGraphBuilder.pushIn(): EnterTransition =
 private fun MaterialNavGraphBuilder.pushOut(): ExitTransition =
     slideOutHorizontally(motion.defaultSpatialSpec()) { -it / 4 }
 
+/** Seekable by the back gesture (see above): linear in time, so linear in the finger. */
+private const val PopMillis = 320
+
 private fun MaterialNavGraphBuilder.popIn(): EnterTransition =
-    slideInHorizontally(motion.defaultSpatialSpec()) { -it / 4 }
+    slideInHorizontally(tween(PopMillis, easing = LinearEasing)) { -it / 4 }
 
 private fun MaterialNavGraphBuilder.popOut(): ExitTransition =
-    slideOutHorizontally(motion.defaultSpatialSpec()) { it } +
-            scaleOut(motion.defaultSpatialSpec(), targetScale = 0.92f)
+    slideOutHorizontally(tween(PopMillis, easing = LinearEasing)) { it } +
+            scaleOut(tween(PopMillis, easing = LinearEasing), targetScale = 0.92f)
 
 private fun MaterialNavGraphBuilder.isTabSwitch(
     scope: AnimatedContentTransitionScope<NavBackStackEntry>,
