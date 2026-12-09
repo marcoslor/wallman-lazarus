@@ -56,6 +56,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -81,7 +82,9 @@ import com.colorata.wallman.wallpapers.DynamicWallpaper
 import com.colorata.wallman.wallpapers.WallpaperDetailsDestination
 import com.colorata.wallman.wallpapers.WallpaperI
 import com.colorata.wallman.wallpapers.WallpapersModule
+import com.colorata.wallman.wallpapers.canBe
 import com.colorata.wallman.wallpapers.supportsDynamicWallpapers
+import com.colorata.wallman.wallpapers.ui.components.MotionClips
 import com.colorata.wallman.wallpapers.ui.components.DescriptionAndActions
 import com.colorata.wallman.wallpapers.ui.components.PreviewImage
 import com.colorata.wallman.wallpapers.viewmodel.WallpaperDetailsViewModel
@@ -134,6 +137,16 @@ private fun WallpaperDetailsScreen(
             )
         }
         val heroDescription = rememberString(state.selectedWallpaper.previewName)
+        // The live wallpaper behind the selected picture (the static variant of a live wallpaper
+        // shares its preview), and its recording if there is one.
+        val context = LocalContext.current
+        val motion = remember(state.wallpaper, state.selectedWallpaper) {
+            state.wallpaper.dynamicWallpapers
+                .firstOrNull { it.canBe(state.selectedWallpaper) }
+                ?.takeIf { state.wallpaper.supportsDynamicWallpapers() }
+                ?.let { MotionClips.get(context, it.previewRes) }
+        }
+        val live = state.selectedWallpaperType == WallpaperI.SelectedWallpaperType.Dynamic
 
         Box(
             modifier
@@ -156,6 +169,8 @@ private fun WallpaperDetailsScreen(
                         PreviewImage(
                             resource = state.selectedWallpaper.previewRes,
                             contentDescription = heroDescription,
+                            motion = motion,
+                            live = live,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(0.8f)
@@ -182,6 +197,8 @@ private fun WallpaperDetailsScreen(
                         PreviewImage(
                             resource = state.selectedWallpaper.previewRes,
                             contentDescription = heroDescription,
+                            motion = motion,
+                            live = live,
                             modifier = Modifier.fillMaxSize()
                         )
                         BackButton(onBack, Modifier.padding(MaterialTheme.spacing.large))

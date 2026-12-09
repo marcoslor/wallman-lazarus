@@ -10,5 +10,8 @@ configuration {
         +projects.common.core.ui
         +projects.common.categories.api
     }
+    internal {
+        +libs.media3.exoplayer
+    }
     namespace = "wallpapers.ui"
 }
