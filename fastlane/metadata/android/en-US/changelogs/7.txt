@@ -1,0 +1,6 @@
+WallMan Lazarus: a revival for Android 16+
+- All 10 live-wallpaper packs rebuilt to run on Android 16 (Snapdragon tested)
+- Live wind and lightning feeds restored; Compass place search no longer needs a Google key
+- Redesigned app: the wallpapers now lead, with large poster type, a hero carousel and colours taken from the wallpaper you're viewing
+- New icon that follows your device accent
+- Smoother screen and tab transitions
