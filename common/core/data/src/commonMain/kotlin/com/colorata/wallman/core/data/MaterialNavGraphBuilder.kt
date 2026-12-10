@@ -1,6 +1,7 @@
 package com.colorata.wallman.core.data
 
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
@@ -27,9 +28,11 @@ class MaterialNavGraphBuilder(
     val animation: Animation,
     /** Expressive motion scheme of the current theme; nav transitions are spring-based. */
     val motion: MotionScheme = MotionScheme.expressive(),
+    /** Shared with the NavHost, which runs the back gesture's transitions (see [BackGestureTransitions]). */
+    private val backGesture: BackGestureTransitions = BackGestureTransitions(),
 ) {
     /** Routes reachable from the navigation bar / rail; switching between them is instant. */
-    internal val topLevelRoutes = mutableSetOf<String>()
+    internal val topLevelRoutes get() = backGesture.topLevelRoutes
 
     fun composable(
         route: String,
@@ -82,13 +85,8 @@ fun NavigationDestinationScope.parameter(): NavigationDestinationScope = this
  *   push or pop motion ever runs between two tabs.
  * - Opening a child screen is a push along the X axis on the Expressive spatial spring: the new
  *   screen slides in over the previous one, which drifts a quarter of the way out.
- * - Going back reverses the push and scales the leaving screen down slightly. Navigation Compose
- *   seeks pop transitions with the predictive back gesture: it maps the gesture's progress to a
- *   fraction of the animation's *time*. A spring covers most of its distance in the first
- *   fraction of its time, so with springs the screen ran far ahead of the finger (about 60% of
- *   the way at a 20% swipe) and overshot at the end. Pop transitions therefore use a linear tween:
- *   the system already eases the gesture's progress, so the screens track the finger exactly, and
- *   a tapped Back plays the same short slide.
+ * - A tapped Back reverses the push and scales the leaving screen down slightly.
+ * - The back gesture has its own transitions, run by the NavHost ([BackGestureTransitions]).
  *
  * Every destination draws an opaque surface, so overlapping slides never show through.
  */
@@ -99,7 +97,6 @@ private fun MaterialNavGraphBuilder.pushIn(): EnterTransition =
 private fun MaterialNavGraphBuilder.pushOut(): ExitTransition =
     slideOutHorizontally(motion.defaultSpatialSpec()) { -it / 4 }
 
-/** Seekable by the back gesture (see above): linear in time, so linear in the finger. */
 private const val PopMillis = 320
 
 private fun MaterialNavGraphBuilder.popIn(): EnterTransition =
@@ -111,8 +108,55 @@ private fun MaterialNavGraphBuilder.popOut(): ExitTransition =
 
 private fun MaterialNavGraphBuilder.isTabSwitch(
     scope: AnimatedContentTransitionScope<NavBackStackEntry>,
+): Boolean = isTabSwitch(scope, topLevelRoutes)
+
+private fun isTabSwitch(
+    scope: AnimatedContentTransitionScope<NavBackStackEntry>,
+    topLevelRoutes: Set<String>,
 ): Boolean = scope.initialState.destination.route in topLevelRoutes &&
         scope.targetState.destination.route in topLevelRoutes
+
+/** Length of the back gesture's transition: the finger seeks through it, a release plays the rest. */
+private const val BackGestureMillis = 400
+
+/** [androidx.activity.BackEventCompat.EDGE_RIGHT]: the gesture started at the right edge. */
+private const val EdgeRight = 1
+
+/**
+ * The predictive back gesture's transitions, Material's back-to-previous-screen pattern. Pass
+ * [predictivePopEnter] and [predictivePopExit] to the NavHost and this to [MaterialNavGraphBuilder].
+ *
+ * Navigation Compose maps the gesture's progress to a fraction of the transition's time and, on
+ * release, plays the rest. So everything here is a linear tween (a spring would run ahead of the
+ * finger), and the leaving screen must end out of sight: the library's default only shrank it,
+ * and the half-shrunk screen vanished in one frame when the transition ended.
+ *
+ * - The leaving screen shrinks and drifts toward the side the gesture comes from, uncovering the
+ *   previous screen as it slides back into place (the reverse of the push's parallax).
+ * - It stays opaque for the first half, while the gesture can still be cancelled, then fades out:
+ *   a release usually lands in the first half, so the fade plays out after the finger lifts.
+ * - Between two top-level destinations, nothing moves (as with a tapped Back).
+ */
+class BackGestureTransitions {
+    internal val topLevelRoutes = mutableSetOf<String>()
+
+    val predictivePopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> EnterTransition = {
+        if (isTabSwitch(this, topLevelRoutes)) EnterTransition.None
+        else slideInHorizontally(tween(BackGestureMillis, easing = LinearEasing)) { -it / 4 }
+    }
+
+    val predictivePopExit: AnimatedContentTransitionScope<NavBackStackEntry>.(Int) -> ExitTransition = { edge ->
+        if (isTabSwitch(this, topLevelRoutes)) ExitTransition.None
+        else scaleOut(tween(BackGestureMillis, easing = LinearEasing), targetScale = 0.8f) +
+                slideOutHorizontally(tween(BackGestureMillis, easing = LinearEasing)) {
+                    if (edge == EdgeRight) -it / 6 else it / 6
+                } +
+                fadeOut(keyframes {
+                    durationMillis = BackGestureMillis
+                    1f at BackGestureMillis / 2 using LinearEasing
+                })
+    }
+}
 
 fun MaterialNavGraphBuilder.flatComposable(
     destination: Destination,

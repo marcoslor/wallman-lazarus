@@ -5,11 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.colorata.wallman.core.data.Animation
+import com.colorata.wallman.core.data.BackGestureTransitions
 import com.colorata.wallman.core.data.Destination
 import com.colorata.wallman.core.data.MaterialNavGraphBuilder
 import com.colorata.wallman.core.data.module.NavigationController
@@ -73,8 +75,15 @@ class NavigationControllerImpl : NavigationController {
             }
         }
         val motion = MaterialTheme.motionScheme
-        NavHost(navController, startDestination = startDestination.path, modifier = modifier) {
-            val navBuilder = MaterialNavGraphBuilder(this, animation, motion)
+        val backGesture = remember { BackGestureTransitions() }
+        NavHost(
+            navController,
+            startDestination = startDestination.path,
+            modifier = modifier,
+            predictivePopEnterTransition = backGesture.predictivePopEnter,
+            predictivePopExitTransition = backGesture.predictivePopExit,
+        ) {
+            val navBuilder = MaterialNavGraphBuilder(this, animation, motion, backGesture)
             navBuilder.builder()
         }
     }
