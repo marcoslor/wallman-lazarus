@@ -4,307 +4,429 @@
   "p1_earth_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p1_earth_preview.webp",
+   "still": 5400,
+   "v": "68b845d389"
   },
   "p1_half_dome_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9400
+   "opening": "p1_half_dome_preview.webp",
+   "still": 5400,
+   "v": "599d093393"
   },
   "p1_kent_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p1_kent_preview.webp",
+   "still": 9500,
+   "v": "5230aa8ff9"
   },
   "p1_moab_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5100
+   "opening": "p1_moab_preview.webp",
+   "still": 5000,
+   "v": "dcec78237b"
   },
   "p1_pantheon_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p1_pantheon_preview.webp",
+   "still": 5100,
+   "v": "2fabe37c28"
   },
   "p1_sunset_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9600
+   "opening": "p1_sunset_preview.webp",
+   "still": 5900,
+   "v": "05c886d577"
   },
   "p1_togo_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p1_togo_preview.webp",
+   "still": 5400,
+   "v": "14cd4b4b68"
   },
   "p1_whitehaven_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p1_whitehaven_preview.webp",
+   "still": 5400,
+   "v": "6f505f840d"
   },
   "p2_canyons_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 6400
+   "opening": "p2_canyons_v1_preview.webp",
+   "still": 5400,
+   "v": "c656e51540"
   },
   "p2_canyons_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p2_canyons_v2_preview.webp",
+   "still": 6900,
+   "v": "fad881e429"
   },
   "p2_canyons_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5100
+   "opening": "p2_canyons_v3_preview.webp",
+   "still": 5000,
+   "v": "3ba3f87543"
   },
   "p2_canyons_v4_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5100
+   "opening": "p2_canyons_v4_preview.webp",
+   "still": 6400,
+   "v": "850b80092f"
   },
   "p2_canyons_v5_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p2_canyons_v5_preview.webp",
+   "still": 7400,
+   "v": "3b16d23289"
   },
   "p2_canyons_v6_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5200
+   "opening": "p2_canyons_v6_preview.webp",
+   "still": 5900,
+   "v": "49c5cd0798"
   },
   "p2_earth_orbit_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p2_earth_orbit_preview.webp",
+   "still": 5000,
+   "v": "b63fe9d0cc"
   },
   "p2_honolulu_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p2_honolulu_preview.webp",
+   "still": 9400,
+   "v": "787097a183"
   },
   "p2_imprint_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 7500
+   "opening": "p2_imprint_v1_preview.webp",
+   "still": 9400,
+   "v": "ce62efe236"
   },
   "p2_imprint_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 6900
+   "opening": "p2_imprint_v2_preview.webp",
+   "still": 9900,
+   "v": "f8958faec3"
   },
   "p2_imprint_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 6900
+   "opening": "p2_imprint_v3_preview.webp",
+   "still": 6300,
+   "v": "c3b955decc"
   },
   "p2_imprint_v4_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8800
+   "opening": "p2_imprint_v4_preview.webp",
+   "still": 7300,
+   "v": "74eb72c16d"
   },
   "p2_imprint_v5_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8300
+   "opening": "p2_imprint_v5_preview.webp",
+   "still": 6500,
+   "v": "5043f85cd1"
   },
   "p2_imprint_v6_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8000
+   "opening": "p2_imprint_v6_preview.webp",
+   "still": 6500,
+   "v": "12c71bd88f"
   },
   "p2_lagos_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 7900
+   "opening": "p2_lagos_preview.webp",
+   "still": 6400,
+   "v": "1c84ba964c"
   },
   "p2_mars_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p2_mars_preview.webp",
+   "still": 5400,
+   "v": "e882d7974d"
   },
   "p2_monument_valley_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9400
+   "opening": "p2_monument_valley_preview.webp",
+   "still": 7900,
+   "v": "d0a74e8b64"
   },
   "p2_uyuni_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9400
+   "opening": "p2_uyuni_preview.webp",
+   "still": 8900,
+   "v": "67c63054a5"
   },
   "p2_vesuvius_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8400
+   "opening": "p2_vesuvius_preview.webp",
+   "still": 9900,
+   "v": "3ccf7e6666"
   },
   "p2_windy1": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9300
+   "opening": "p2_windy1.webp",
+   "still": 7900,
+   "v": "fa1eb66b86"
   },
   "p2_windy2": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5100
+   "opening": "p2_windy2.webp",
+   "still": 7900,
+   "v": "11454abc11"
   },
   "p2_windy3": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9500
+   "opening": "p2_windy3.webp",
+   "still": 9900,
+   "v": "2bad258fca"
   },
   "p2_windy4": {
    "duration": 11000,
    "intro": 5000,
-   "still": 7900
+   "opening": "p2_windy4.webp",
+   "still": 9900,
+   "v": "b2b506e440"
   },
   "p2_windy5": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5900
+   "opening": "p2_windy5.webp",
+   "still": 9900,
+   "v": "addc7acde2"
   },
   "p2_windy6": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8900
+   "opening": "p2_windy6.webp",
+   "still": 9900,
+   "v": "2c57f03614"
   },
   "p3_cities_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p3_cities_v1_preview.webp",
+   "still": 6400,
+   "v": "173afed595"
   },
   "p3_cities_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 6900
+   "opening": "p3_cities_v2_preview.webp",
+   "still": 9900,
+   "v": "43addc6a86"
   },
   "p3_delight_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5900
+   "opening": "p3_delight_v1_preview.webp",
+   "still": 5400,
+   "v": "942285f50c"
   },
   "p3_delight_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p3_delight_v2_preview.webp",
+   "still": 8400,
+   "v": "996455b5bc"
   },
   "p3_delight_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p3_delight_v3_preview.webp",
+   "still": 9800,
+   "v": "59286159ad"
   },
   "p3_earth_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p3_earth_preview.webp",
+   "still": 5000,
+   "v": "67fcea765a"
   },
   "p3_fiji_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 7900
+   "opening": "p3_fiji_preview.webp",
+   "still": 9900,
+   "v": "1c412a9192"
   },
   "p3_mexico_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8800
+   "opening": "p3_mexico_preview.webp",
+   "still": 8000,
+   "v": "d60ef90714"
   },
   "p3_miniman_viz_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p3_miniman_viz_v1_preview.webp",
+   "still": 9900,
+   "v": "0e1273b122"
   },
   "p3_miniman_viz_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p3_miniman_viz_v2_preview.webp",
+   "still": 9900,
+   "v": "2adb1448d8"
   },
   "p3_miniman_viz_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5900
+   "opening": "p3_miniman_viz_v3_preview.webp",
+   "still": 5400,
+   "v": "14bcdeb623"
   },
   "p3_moon_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 6900
+   "opening": "p3_moon_preview.webp",
+   "still": 6400,
+   "v": "8f1836b2f3"
   },
   "p3_pluto_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p3_pluto_preview.webp",
+   "still": 5000,
+   "v": "1a1179b82f"
   },
   "p3_sound_viz_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p3_sound_viz_v1_preview.webp",
+   "still": 5000,
+   "v": "e4df289438"
   },
   "p3_sound_viz_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p3_sound_viz_v2_preview.webp",
+   "still": 5000,
+   "v": "9925ab3c5b"
   },
   "p3_sound_viz_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p3_sound_viz_v3_preview.webp",
+   "still": 5000,
+   "v": "d1884466f7"
   },
   "p3_surf_and_turf_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p3_surf_and_turf_v1_preview.webp",
+   "still": 7900,
+   "v": "e1f7c31610"
   },
   "p3_surf_and_turf_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p3_surf_and_turf_v2_preview.webp",
+   "still": 7400,
+   "v": "bd37e4163a"
   },
   "p3_surf_and_turf_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p3_surf_and_turf_v3_preview.webp",
+   "still": 9900,
+   "v": "6b9475bdd4"
   },
   "p3_switzerland_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9200
+   "opening": "p3_switzerland_preview.webp",
+   "still": 8500,
+   "v": "6db82a6a22"
   },
   "p3_tactile_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8900
+   "opening": "p3_tactile_v1_preview.webp",
+   "still": 7900,
+   "v": "daf4645aa8"
   },
   "p3_tactile_v2_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p3_tactile_v2_preview.webp",
+   "still": 5900,
+   "v": "37220118f2"
   },
   "p3_tactile_v3_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5300
+   "opening": "p3_tactile_v3_preview.webp",
+   "still": 5000,
+   "v": "f9ca0217f6"
   },
   "p3_tactile_v4_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p3_tactile_v4_preview.webp",
+   "still": 5400,
+   "v": "baa4d7b188"
   },
   "p3_tactile_v5_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9900
+   "opening": "p3_tactile_v5_preview.webp",
+   "still": 5900,
+   "v": "11132dd303"
   },
   "p3_tactile_v6_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p3_tactile_v6_preview.webp",
+   "still": 5300,
+   "v": "0ebf30199e"
   },
   "p3_utah_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p3_utah_preview.webp",
+   "still": 8400,
+   "v": "100d6f02ce"
   },
   "p4_arabia_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10100
+   "opening": "p4_arabia_preview.webp",
+   "still": 5300,
+   "v": "46b28f5cf4"
   },
   "p4_compass_preview": {
    "duration": 11000,
@@ -313,9 +435,13 @@
     "duration": 11000,
     "file": "p4_compass_preview_night.mp4",
     "intro": 5000,
-    "still": 5400
+    "opening": "p4_compass_preview_night.webp",
+    "still": 9900,
+    "v": "c12327b9d8"
    },
-   "still": 5400
+   "opening": "p4_compass_preview.webp",
+   "still": 9900,
+   "v": "1c7d22496a"
   },
   "p4_doodle_preview": {
    "duration": 11000,
@@ -324,9 +450,13 @@
     "duration": 11000,
     "file": "p4_doodle_preview_night.mp4",
     "intro": 5000,
-    "still": 8500
+    "opening": "p4_doodle_preview_night.webp",
+    "still": 7800,
+    "v": "bb7eb4e371"
    },
-   "still": 8500
+   "opening": "p4_doodle_preview.webp",
+   "still": 7800,
+   "v": "bdc646094f"
   },
   "p4_garden_v1_preview": {
    "duration": 11000,
@@ -335,9 +465,13 @@
     "duration": 11000,
     "file": "p4_garden_v1_preview_night.mp4",
     "intro": 5000,
-    "still": 10100
+    "opening": "p4_garden_v1_preview_night.webp",
+    "still": 9700,
+    "v": "55f34f0885"
    },
-   "still": 10100
+   "opening": "p4_garden_v1_preview.webp",
+   "still": 9700,
+   "v": "e481ae55f0"
   },
   "p4_garden_v2_preview": {
    "duration": 11000,
@@ -346,9 +480,13 @@
     "duration": 11000,
     "file": "p4_garden_v2_preview_night.mp4",
     "intro": 5000,
-    "still": 9100
+    "opening": "p4_garden_v2_preview_night.webp",
+    "still": 7900,
+    "v": "bd9f22a07c"
    },
-   "still": 9100
+   "opening": "p4_garden_v2_preview.webp",
+   "still": 7900,
+   "v": "07edba9ff7"
   },
   "p4_garden_v3_preview": {
    "duration": 11000,
@@ -357,9 +495,13 @@
     "duration": 11000,
     "file": "p4_garden_v3_preview_night.mp4",
     "intro": 5000,
-    "still": 7900
+    "opening": "p4_garden_v3_preview_night.webp",
+    "still": 7400,
+    "v": "6663cd2289"
    },
-   "still": 7900
+   "opening": "p4_garden_v3_preview.webp",
+   "still": 7400,
+   "v": "6355243982"
   },
   "p4_sights_preview": {
    "duration": 11000,
@@ -368,24 +510,34 @@
     "duration": 11000,
     "file": "p4_sights_preview_night.mp4",
     "intro": 5000,
-    "still": 5300
+    "opening": "p4_sights_preview_night.webp",
+    "still": 5300,
+    "v": "02380938fc"
    },
-   "still": 5300
+   "opening": "p4_sights_preview.webp",
+   "still": 5300,
+   "v": "a9bd9e2dd2"
   },
   "p4_switzerland_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 7900
+   "opening": "p4_switzerland_preview.webp",
+   "still": 6600,
+   "v": "fa760c67f2"
   },
   "p4_uluru_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 8400
+   "opening": "p4_uluru_preview.webp",
+   "still": 5900,
+   "v": "2d7e665ac0"
   },
   "p4a_gradient_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 10000
+   "opening": "p4a_gradient_preview.webp",
+   "still": 10100,
+   "v": "0bf9ed4fee"
   },
   "p5_converyor_preview": {
    "duration": 11000,
@@ -394,9 +546,13 @@
     "duration": 11000,
     "file": "p5_converyor_preview_night.mp4",
     "intro": 5000,
-    "still": 5200
+    "opening": "p5_converyor_preview_night.webp",
+    "still": 6300,
+    "v": "af977e50ba"
    },
-   "still": 5200
+   "opening": "p5_converyor_preview.webp",
+   "still": 6300,
+   "v": "b8254cbaa2"
   },
   "p5_stack_preview": {
    "duration": 11000,
@@ -405,9 +561,13 @@
     "duration": 11000,
     "file": "p5_stack_preview_night.mp4",
     "intro": 5000,
-    "still": 5400
+    "opening": "p5_stack_preview_night.webp",
+    "still": 5400,
+    "v": "9965ffd784"
    },
-   "still": 5400
+   "opening": "p5_stack_preview.webp",
+   "still": 5400,
+   "v": "3052ded4c4"
   },
   "p5_sundial_preview": {
    "duration": 11000,
@@ -416,39 +576,55 @@
     "duration": 11000,
     "file": "p5_sundial_preview_night.mp4",
     "intro": 5000,
-    "still": 7800
+    "opening": "p5_sundial_preview_night.webp",
+    "still": 9700,
+    "v": "55172fc977"
    },
-   "still": 7800
+   "opening": "p5_sundial_preview.webp",
+   "still": 9700,
+   "v": "bc522be34b"
   },
   "p6_blooming_botanicals_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "p6_blooming_botanicals_v1_preview.webp",
+   "still": 6900,
+   "v": "9b8708cc35"
   },
   "p6_blooms_v1_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 9400
+   "opening": "p6_blooms_v1_preview.webp",
+   "still": 9900,
+   "v": "61ca2b26a5"
   },
   "p6_ext_boat_orchid": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5600
+   "opening": "p6_ext_boat_orchid.webp",
+   "still": 6700,
+   "v": "3f919e22a4"
   },
   "p6_ext_flamingo_flower_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5900
+   "opening": "p6_ext_flamingo_flower_preview.webp",
+   "still": 8200,
+   "v": "fa70d27b8e"
   },
   "p6_ext_maki_dahlia_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p6_ext_maki_dahlia_preview.webp",
+   "still": 8100,
+   "v": "5cad1c4105"
   },
   "p6_ext_persian_buttercup_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5400
+   "opening": "p6_ext_persian_buttercup_preview.webp",
+   "still": 6100,
+   "v": "b9fc7b45da"
   },
   "p_pulley_preview": {
    "duration": 11000,
@@ -457,19 +633,27 @@
     "duration": 11000,
     "file": "p_pulley_preview_night.mp4",
     "intro": 5000,
-    "still": 6300
+    "opening": "p_pulley_preview_night.webp",
+    "still": 5300,
+    "v": "3bd78ee8ed"
    },
-   "still": 6300
+   "opening": "p_pulley_preview.webp",
+   "still": 5300,
+   "v": "8866747ed4"
   },
   "pfold_licorice_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5000
+   "opening": "pfold_licorice_preview.webp",
+   "still": 5700,
+   "v": "64668a21ae"
   },
   "pfold_porcelain_preview": {
    "duration": 11000,
    "intro": 5000,
-   "still": 5300
+   "opening": "pfold_porcelain_preview.webp",
+   "still": 5300,
+   "v": "542a92d94a"
   }
  }
 }

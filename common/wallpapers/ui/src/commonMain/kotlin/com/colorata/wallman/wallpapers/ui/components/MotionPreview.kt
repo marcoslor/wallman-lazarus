@@ -1,6 +1,15 @@
 package com.colorata.wallman.wallpapers.ui.components
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.provider.Settings
 import android.view.TextureView
 import androidx.annotation.OptIn
@@ -55,10 +64,17 @@ import kotlin.math.roundToInt
  * A recording of a live wallpaper running on a phone, hosted next to the packs: its start
  * animation (up to [introMs], played once) followed by a seamless loop (up to [durationMs]).
  * [stillMs], inside the loop, is the frame that best matches the wallpaper's still image, so the
- * two can hand over to each other without a visible jump.
+ * two can hand over to each other without a visible jump. [opening] is the bundled asset of the
+ * clip's first frame, shown until playback starts on it.
  */
 @Immutable
-data class MotionClip(val url: String, val introMs: Long, val stillMs: Long, val durationMs: Long) {
+data class MotionClip(
+    val url: String,
+    val introMs: Long,
+    val stillMs: Long,
+    val durationMs: Long,
+    val opening: String? = null,
+) {
     val loopMs get() = durationMs - introMs
 }
 
@@ -83,11 +99,15 @@ internal object MotionClips {
             val json = JSONObject(context.assets.open("previews/motion.json").bufferedReader().use { it.readText() })
             val base = json.getString("base")
             val entries = json.getJSONObject("clips")
+            // "v" is the clip's content hash: a re-recorded clip keeps its file name but gets a
+            // new URL, so the disk cache (keyed by URL) never serves the old recording.
             fun JSONObject.clip(key: String) = MotionClip(
-                url = base + optString("file", "$key.mp4"),
+                url = base + optString("file", "$key.mp4") +
+                    optString("v").takeIf { it.isNotEmpty() }?.let { "?v=$it" }.orEmpty(),
                 introMs = optLong("intro", 0),
                 stillMs = getLong("still"),
-                durationMs = getLong("duration")
+                durationMs = getLong("duration"),
+                opening = optString("opening").takeIf { it.isNotEmpty() }?.let { "previews/opening/$it" }
             )
             entries.keys().asSequence().associateWith { key ->
                 val clip = entries.getJSONObject(key)
@@ -157,8 +177,11 @@ private val WakeEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
  * The wallpaper's motion, drawn under its still image ([still], a composable filling the same
  * box). Behaves like a Live Photo:
  *
- * - [live] (Dynamic selected): the still fades out on the frame it matches and the clip wakes up
- *   from slow motion to full speed, then loops.
+ * - Opening on [live] (Dynamic selected): the poster is the clip's first frame ([MotionClip.opening])
+ *   until the clip takes over on that same frame, so the wallpaper's start animation begins
+ *   without a jump; then it loops.
+ * - Becoming [live]: the still fades out on the frame it matches and the clip wakes up from slow
+ *   motion to full speed, then loops.
  * - Not live (Static selected): the clip rewinds or advances, whichever is shorter, to the
  *   still frame on an eased scrub, then the still settles back over it.
  * - Touching and holding the poster while Static plays the motion until the finger lifts.
@@ -221,8 +244,18 @@ internal fun MotionPreview(
         }
     }
 
+    // Opening on Dynamic: show the clip's first frame, not the still, until the clip draws it.
+    val opensOnIntro = remember(player) { live && animationsOn && clip.introMs > 0 && clip.opening != null }
+    val opening by produceState<ImageBitmap?>(null, clip.opening) {
+        val asset = clip.opening ?: return@produceState
+        value = withContext(Dispatchers.IO) {
+            runCatching { context.assets.open(asset).use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }
+                .getOrNull()
+        }
+    }
+
     var holding by remember { mutableStateOf(false) }
-    val stillAlpha = remember(player) { Animatable(1f) }
+    val stillAlpha = remember(player) { Animatable(if (opensOnIntro) 0f else 1f) }
     val wantsMotion = (live || holding) && resumed && animationsOn
 
     LaunchedEffect(player, wantsMotion, frameReady) {
@@ -230,7 +263,8 @@ internal fun MotionPreview(
         if (wantsMotion) {
             player.isScrubbingModeEnabled = false
             if (player.clipPosition(clip) < clip.introMs) {
-                // Opening on Dynamic: the wallpaper's own start animation, at its own pace.
+                // Opening on Dynamic: the wallpaper's own start animation, at its own pace. With
+                // an opening frame the still is already hidden, and the clip starts on that frame.
                 player.setPlaybackSpeed(1f)
                 player.play()
                 stillAlpha.animateTo(0f, tween(240))
@@ -313,6 +347,15 @@ internal fun MotionPreview(
                 modifier = Modifier
                     .requiredSize(with(density) { width.toDp() }, with(density) { height.toDp() })
                     .graphicsLayer { alpha = if (frameReady) 1f else 0f }
+            )
+        }
+        val openingFrame = opening
+        if (opensOnIntro && !frameReady && openingFrame != null) {
+            Image(
+                bitmap = openingFrame,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
             )
         }
         still { stillAlpha.value }
